@@ -9,14 +9,14 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  * Limpia el HTML del cuerpo de los artículos antes de guardarlo.
  *
  * Solo deja pasar lo que produce el editor del panel (párrafos, títulos, listas,
- * citas, enlaces e imágenes). Elimina scripts, estilos, iframes y atributos de
+ * citas, enlaces, imágenes y alineación del texto). Elimina scripts, estilos, iframes y atributos de
  * eventos (onclick, onerror…), así el sitio público puede mostrarlo sin riesgo.
  */
 class ArticleHtml
 {
     private const ELEMENTS = [
-        'p' => [], 'br' => [], 'hr' => [],
-        'h2' => [], 'h3' => [], 'h4' => [],
+        'p' => ['style'], 'br' => [], 'hr' => [],
+        'h2' => ['style'], 'h3' => ['style'], 'h4' => ['style'],
         'strong' => [], 'b' => [], 'em' => [], 'i' => [], 'u' => [], 's' => [],
         'ul' => [], 'ol' => [], 'li' => [],
         'blockquote' => [],
@@ -53,6 +53,8 @@ class ArticleHtml
             ->allowRelativeLinks()
             ->allowRelativeMedias()
             ->forceAttribute('a', 'rel', 'noopener noreferrer')
+            // style solo admite la alineación del texto (ver TextAlignStyleSanitizer)
+            ->withAttributeSanitizer(new TextAlignStyleSanitizer())
             ->withMaxInputLength(500_000);
 
         foreach (self::ELEMENTS as $element => $attributes) {

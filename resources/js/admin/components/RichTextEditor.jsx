@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
+import TextAlign from '@tiptap/extension-text-align';
 import {
     Bold, Italic, Underline, Strikethrough, Heading2, Heading3, Quote,
-    List, ListOrdered, Link, Unlink, ImagePlus, Minus, Undo2, Redo2,
+    List, ListOrdered, Link, Unlink, ImagePlus, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight,
 } from 'lucide-react';
 import api from '../services/api';
 
@@ -45,6 +46,8 @@ export default function RichTextEditor({ value, onChange }) {
                 link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
             }),
             Image,
+            // Alineación de párrafos y subtítulos (se guarda como style="text-align: …")
+            TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
         ],
         content: value || '',
         shouldRerenderOnTransaction: true,
@@ -109,6 +112,10 @@ export default function RichTextEditor({ value, onChange }) {
                 <ToolbarButton title="Cita" active={editor.isActive('blockquote')} onClick={() => chain().toggleBlockquote().run()}><Quote size={16} /></ToolbarButton>
                 <ToolbarButton title="Lista" active={editor.isActive('bulletList')} onClick={() => chain().toggleBulletList().run()}><List size={16} /></ToolbarButton>
                 <ToolbarButton title="Lista numerada" active={editor.isActive('orderedList')} onClick={() => chain().toggleOrderedList().run()}><ListOrdered size={16} /></ToolbarButton>
+                <Divider />
+                <ToolbarButton title="Alinear a la izquierda" active={!editor.isActive({ textAlign: 'center' }) && !editor.isActive({ textAlign: 'right' })} onClick={() => chain().unsetTextAlign().run()}><AlignLeft size={16} /></ToolbarButton>
+                <ToolbarButton title="Centrar" active={editor.isActive({ textAlign: 'center' })} onClick={() => chain().setTextAlign('center').run()}><AlignCenter size={16} /></ToolbarButton>
+                <ToolbarButton title="Alinear a la derecha" active={editor.isActive({ textAlign: 'right' })} onClick={() => chain().setTextAlign('right').run()}><AlignRight size={16} /></ToolbarButton>
                 <Divider />
                 <ToolbarButton title="Enlace" active={editor.isActive('link')} onClick={setLink}><Link size={16} /></ToolbarButton>
                 <ToolbarButton title="Quitar enlace" disabled={!editor.isActive('link')} onClick={() => chain().unsetLink().run()}><Unlink size={16} /></ToolbarButton>

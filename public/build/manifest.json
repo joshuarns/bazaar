@@ -4,7 +4,7 @@
     "name": "axios"
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-DuFkFfyI.js",
+    "file": "assets/main-ZNgByF35.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
@@ -15,11 +15,11 @@
       "resources/js/admin/pages/ArticleForm.jsx"
     ],
     "css": [
-      "assets/main-DeAwPyDL.css"
+      "assets/main-ikJ10Z9e.css"
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-pVRK3S-p.js",
+    "file": "assets/ArticleForm-EAARmE1C.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
@@ -29,7 +29,7 @@
     ]
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-B-TcFxyj.js",
+    "file": "assets/main-BHwgbjwo.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
@@ -37,7 +37,7 @@
       "_axios-r8UuSPUM.js"
     ],
     "css": [
-      "assets/main-npPHeCcZ.css"
+      "assets/main-PJaEtwvD.css"
     ]
   }
 }
