@@ -35,6 +35,12 @@ class ArticleHtml
 
         $clean = self::sanitizer()->sanitize($html);
 
+        // Imágenes subidas al propio sitio: dirección relativa, válida en cualquier dominio
+        $appUrl = rtrim((string) config('app.url'), '/');
+        if ($appUrl !== '') {
+            $clean = str_replace($appUrl.'/storage/', '/storage/', $clean);
+        }
+
         // El editor deja párrafos vacíos al final; no aportan nada al artículo
         $clean = preg_replace('#(?:<p>(?:\s|&nbsp;|<br\s*/?>)*</p>\s*)+$#u', '', $clean);
 

@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relativa: las imágenes funcionan en cualquier dominio que sirva el sitio
+            // (el temporal de HostArmada, el definitivo, localhost…) sin depender de APP_URL.
+            'url' => rtrim(env('PUBLIC_STORAGE_URL', ''), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
