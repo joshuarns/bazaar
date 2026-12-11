@@ -59,7 +59,8 @@
 }
 .is-sticky .hb-navbar { top: 68px; }
 .is-nav-hidden .hb-navbar { transform: translateY(-100%); }
-.hb-nav-scroll { position: relative; display: flex; align-items: center; min-width: 0; margin: 0 auto; }
+/* El relleno compensa el botón de menú (27px + 40px de separación) para centrar las secciones bajo el logo */
+.hb-nav-scroll { position: relative; display: flex; align-items: center; min-width: 0; margin: 0 auto; padding-right: 67px; }
 .hb-nav-list {
     display: flex; gap: 16px; list-style: none; margin: 0; padding: 0;
     overflow-x: auto; scrollbar-width: none;
@@ -69,12 +70,6 @@
 .hb-nav-link:hover::after, .hb-nav-link.active::after, .hb-nav-link:focus-visible::after {
     content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: var(--fg);
 }
-.hb-nav-event { position: relative; padding-left: 16px; }
-.hb-nav-event::before {
-    content: ''; position: absolute; left: -1px; top: 50%; transform: translateY(-50%);
-    width: 2px; height: 50%; background: var(--fg);
-}
-.hb-nav-next { display: flex; align-items: center; justify-content: center; width: 51px; height: 48px; padding: 0; background: none; border: 0; cursor: pointer; color: var(--fg); }
 
 /* Botón menú: 3 líneas (24 / 12 / 16 px) + lupa, se transforma en X */
 .hb-menu-btn {
@@ -188,8 +183,8 @@
     .hb-topbar-secondary { display: none; }
 
     .hb-navbar, .is-sticky .hb-navbar { top: 64px; height: 40px; padding: 0; }
-    .hb-navbar-menu, .hb-nav-next { display: none; }
-    .hb-nav-scroll { width: 100%; margin: 0; }
+    .hb-navbar-menu { display: none; }
+    .hb-nav-scroll { width: 100%; margin: 0; padding: 0; }
     .hb-nav-list { padding: 0 12px; }
     .hb-nav-link { height: 40px; font-size: 14px; }
 

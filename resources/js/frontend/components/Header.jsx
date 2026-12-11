@@ -11,10 +11,6 @@ const NAV_ITEMS = [
     { label: 'CULTURA', slug: 'culture' },
     { label: 'ESTILO DE VIDA', slug: 'lifestyle' },
     { label: 'RELOJERÍA & JOYERÍA', slug: 'horlogerie-joaillerie' },
-    { label: 'BAZAAR HOMBRE', slug: 'bazaar-homme' },
-];
-const EVENT_ITEMS = [
-    { label: 'FASHION WEEK', slug: 'fashion-week' },
 ];
 
 const STICKY_FROM = 72;
@@ -89,7 +85,6 @@ export default function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
     const lastScrollY = useRef(0);
-    const navListRef = useRef(null);
 
     useEffect(() => {
         const onScroll = () => {
@@ -125,7 +120,6 @@ export default function Header() {
 
     const toggleMenu = () => setMenuOpen(v => !v);
     const closeMenu = () => setMenuOpen(false);
-    const scrollNav = () => navListRef.current?.scrollBy({ left: 200, behavior: 'smooth' });
 
     const classes = [
         'hb-header',
@@ -167,21 +161,13 @@ export default function Header() {
             <nav className="hb-navbar" aria-label="Secciones">
                 <MenuButton open={menuOpen} onClick={toggleMenu} className="hb-navbar-menu" />
                 <div className="hb-nav-scroll">
-                    <ul className="hb-nav-list" ref={navListRef}>
+                    <ul className="hb-nav-list">
                         {NAV_ITEMS.map(({ label, slug }) => (
                             <li key={slug}>
                                 <NavLink to={`/${slug}`} className="hb-nav-link">{label}</NavLink>
                             </li>
                         ))}
-                        {EVENT_ITEMS.map(({ label, slug }, i) => (
-                            <li key={slug} className={i === 0 ? 'hb-nav-event' : undefined}>
-                                <NavLink to={`/${slug}`} className="hb-nav-link">{label}</NavLink>
-                            </li>
-                        ))}
                     </ul>
-                    <button type="button" className="hb-nav-next" aria-label="Ver más secciones" onClick={scrollNav}>
-                        <SmallChevron />
-                    </button>
                 </div>
             </nav>
 
