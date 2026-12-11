@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SITE_NAME } from '../site';
 import { Link, useParams } from 'react-router-dom';
 import api from '../services/api';
 import { ArticleImage, VerticalCard } from '../components/ArticleCard';
 import { AdSlot } from '../components/AsidePushes';
 import { SmallChevron } from '../components/Icons';
+import { mountInstagram } from '../../shared/instagram';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import NotFound from './NotFound';
 
@@ -29,6 +30,19 @@ function ArticleSkeleton() {
         </div>
     );
 }
+
+/** Cuerpo del artículo; los posts de Instagram se montan sobre sus marcadores. */
+const ArticleBody = React.memo(function ArticleBody({ html }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const unmounts = [...ref.current.querySelectorAll('[data-instagram]')].map(el => {
+            el.classList.add('hb-instagram');
+            return mountInstagram(el, el.dataset.instagram);
+        });
+        return () => unmounts.forEach(fn => fn());
+    }, [html]);
+    return <div ref={ref} className="hb-article-body" dangerouslySetInnerHTML={{ __html: html }} />;
+});
 
 export default function ArticlePage() {
     const { category, slug } = useParams();
@@ -78,7 +92,7 @@ export default function ArticlePage() {
 
                 {/* HTML limpiado en el servidor (App\Support\ArticleHtml) antes de guardarse */}
                 {article.content && (
-                    <div className="hb-article-body" dangerouslySetInnerHTML={{ __html: article.content }} />
+                    <ArticleBody html={article.content} />
                 )}
 
                 <a href="#" className="hb-article-push">

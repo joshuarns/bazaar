@@ -9,7 +9,7 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  * Limpia el HTML del cuerpo de los artículos antes de guardarlo.
  *
  * Solo deja pasar lo que produce el editor del panel (párrafos, títulos, listas,
- * citas, enlaces, imágenes y alineación del texto). Elimina scripts, estilos, iframes y atributos de
+ * citas, enlaces, imágenes, alineación y posts de Instagram). Elimina scripts, estilos, iframes y atributos de
  * eventos (onclick, onerror…), así el sitio público puede mostrarlo sin riesgo.
  */
 class ArticleHtml
@@ -23,6 +23,7 @@ class ArticleHtml
         'a' => ['href', 'title', 'target'],
         'img' => ['src', 'alt', 'title'],
         'figure' => [], 'figcaption' => [],
+        'div' => ['data-instagram'],
     ];
 
     private static ?HtmlSanitizer $sanitizer = null;
@@ -34,6 +35,9 @@ class ArticleHtml
         }
 
         $clean = self::sanitizer()->sanitize($html);
+
+        // El único div válido es el de Instagram: los que se quedan sin enlace sobran
+        $clean = preg_replace('#<div>\s*</div>#', '', $clean);
 
         // Imágenes subidas al propio sitio: dirección relativa, válida en cualquier dominio
         $appUrl = rtrim((string) config('app.url'), '/');
@@ -61,6 +65,8 @@ class ArticleHtml
             ->forceAttribute('a', 'rel', 'noopener noreferrer')
             // style solo admite la alineación del texto (ver TextAlignStyleSanitizer)
             ->withAttributeSanitizer(new TextAlignStyleSanitizer())
+            // data-instagram solo admite enlaces a publicaciones (ver InstagramAttributeSanitizer)
+            ->withAttributeSanitizer(new InstagramAttributeSanitizer())
             ->withMaxInputLength(500_000);
 
         foreach (self::ELEMENTS as $element => $attributes) {

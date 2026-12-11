@@ -8,6 +8,8 @@ import {
     List, ListOrdered, Link, Unlink, ImagePlus, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight,
 } from 'lucide-react';
 import api from '../services/api';
+import { Instagram } from './instagramExtension';
+import { parseInstagram } from '../../shared/instagram';
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
     return (
@@ -26,6 +28,13 @@ function ToolbarButton({ onClick, active, disabled, title, children }) {
     );
 }
 
+/** lucide ya no incluye logos de marcas */
+const InstagramIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r=".8" fill="currentColor" />
+    </svg>
+);
+
 const Divider = () => <span className="w-px h-5 bg-gray-200 mx-1" aria-hidden="true" />;
 
 /**
@@ -36,6 +45,9 @@ export default function RichTextEditor({ value, onChange }) {
     const fileInput = useRef(null);
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState('');
+    const [instagramOpen, setInstagramOpen] = useState(false);
+    const [instagramUrl, setInstagramUrl] = useState('');
+    const [instagramError, setInstagramError] = useState('');
 
     const editor = useEditor({
         extensions: [
@@ -46,6 +58,7 @@ export default function RichTextEditor({ value, onChange }) {
                 link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
             }),
             Image,
+            Instagram,
             // Alineación de párrafos y subtítulos (se guarda como style="text-align: …")
             TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
         ],
@@ -78,6 +91,17 @@ export default function RichTextEditor({ value, onChange }) {
         } else {
             chain().extendMarkRange('link').setLink({ href: url.trim() }).run();
         }
+    };
+
+    const closeInstagram = () => { setInstagramOpen(false); setInstagramUrl(''); setInstagramError(''); };
+
+    const insertInstagram = () => {
+        if (!parseInstagram(instagramUrl)) {
+            setInstagramError('Ese enlace no es de una publicación. Debe ser como https://www.instagram.com/p/… o /reel/…');
+            return;
+        }
+        chain().setInstagram(instagramUrl).run();
+        closeInstagram();
     };
 
     const uploadImage = async (e) => {
@@ -120,12 +144,35 @@ export default function RichTextEditor({ value, onChange }) {
                 <ToolbarButton title="Enlace" active={editor.isActive('link')} onClick={setLink}><Link size={16} /></ToolbarButton>
                 <ToolbarButton title="Quitar enlace" disabled={!editor.isActive('link')} onClick={() => chain().unsetLink().run()}><Unlink size={16} /></ToolbarButton>
                 <ToolbarButton title={uploading ? 'Subiendo imagen…' : 'Insertar imagen'} disabled={uploading} onClick={() => fileInput.current?.click()}><ImagePlus size={16} /></ToolbarButton>
+                <ToolbarButton title="Insertar post de Instagram" active={instagramOpen} onClick={() => (instagramOpen ? closeInstagram() : setInstagramOpen(true))}><InstagramIcon /></ToolbarButton>
                 <ToolbarButton title="Separador" onClick={() => chain().setHorizontalRule().run()}><Minus size={16} /></ToolbarButton>
                 <Divider />
                 <ToolbarButton title="Deshacer" disabled={!editor.can().undo()} onClick={() => chain().undo().run()}><Undo2 size={16} /></ToolbarButton>
                 <ToolbarButton title="Rehacer" disabled={!editor.can().redo()} onClick={() => chain().redo().run()}><Redo2 size={16} /></ToolbarButton>
                 <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={uploadImage} />
             </div>
+            {instagramOpen && (
+                // Sin <form>: el editor ya está dentro del formulario del artículo
+                <div className="px-3 py-2.5 border-b border-gray-200 bg-white">
+                    <div className="flex flex-wrap gap-2">
+                        <input
+                            autoFocus
+                            value={instagramUrl}
+                            onChange={e => { setInstagramUrl(e.target.value); setInstagramError(''); }}
+                            onKeyDown={e => {
+                                if (e.key === 'Enter') { e.preventDefault(); insertInstagram(); }
+                                if (e.key === 'Escape') closeInstagram();
+                            }}
+                            placeholder="Pega el enlace del post o reel de Instagram"
+                            aria-label="Enlace de Instagram"
+                            className="flex-1 min-w-[220px] border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#1d1d1b]"
+                        />
+                        <button type="button" onClick={insertInstagram} className="px-3 py-1.5 rounded-lg text-sm bg-[#1d1d1b] text-white hover:bg-[#333]">Insertar</button>
+                        <button type="button" onClick={closeInstagram} className="px-3 py-1.5 rounded-lg text-sm text-gray-600 hover:bg-gray-100">Cancelar</button>
+                    </div>
+                    {instagramError && <p role="alert" className="mt-1.5 text-xs text-red-600">{instagramError}</p>}
+                </div>
+            )}
             {uploadError && <div className="px-4 py-2 text-sm text-red-600 bg-red-50">{uploadError}</div>}
             <EditorContent editor={editor} />
         </div>
