@@ -1,0 +1,8 @@
+---
+# Tareas de "Deploy HEAD Commit" en cPanel (Git Version Control).
+# Antes hay que pulsar "Update from Remote" para descargar los cambios.
+# public_html apunta a public/, así que no hace falta copiar archivos.
+# Van encadenadas con && para que un fallo detenga el resto.
+deployment:
+  tasks:
+    - cd $HOME/repositories/bazaar && /usr/local/bin/php /usr/local/bin/composer install --no-dev --optimize-autoloader --no-interaction && /usr/local/bin/php artisan migrate --force --no-interaction && /usr/local/bin/php artisan config:cache && /usr/local/bin/php artisan route:cache && /usr/local/bin/php artisan view:cache

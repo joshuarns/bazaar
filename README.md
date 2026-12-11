@@ -51,7 +51,9 @@ Requisitos del hosting: **PHP 8.4 o superior** (*Select PHP Version* / *MultiPHP
    ```
 
    Los assets (`public/build`) ya vienen compilados en el repo, así que el servidor no necesita Node.
-5. **Actualizar** después de un `git pull`:
+5. **Actualizar** desde cPanel, sin terminal: en *Git Version Control → Manage → Pull or Deploy*, pulsa **Update from Remote** y después **Deploy HEAD Commit** (ejecuta las tareas de `.cpanel.yml`, que supone el proyecto en `~/repositories/bazaar`).
+
+   O por terminal, después de un `git pull`:
 
    ```bash
    composer install --no-dev --optimize-autoloader
