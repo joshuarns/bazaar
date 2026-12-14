@@ -5,6 +5,9 @@ import Logo from './Logo';
 import { SITE_NAME } from '../site';
 import { MenuButton, SearchIcon, SmallChevron, SocialLinks, UserIcon } from './Icons';
 
+/** Oculto por ahora: el sitio todavía no tiene cuentas de lectores. Poner en true para mostrarlo. */
+const SHOW_LOGIN = false;
+
 const NAV_ITEMS = [
     { label: 'MODA', slug: 'mode' },
     { label: 'BELLEZA', slug: 'beaute' },
@@ -146,10 +149,12 @@ export default function Header() {
 
                 <div className="hb-topbar-links">
                     <div className="hb-topbar-primary">
-                        <button type="button" className="hb-login">
-                            <UserIcon />
-                            <span className="hb-login-label">Iniciar sesión</span>
-                        </button>
+                        {SHOW_LOGIN && (
+                            <button type="button" className="hb-login">
+                                <UserIcon />
+                                <span className="hb-login-label">Iniciar sesión</span>
+                            </button>
+                        )}
                         <a href="#" className="hb-cta hb-cta--subscribe">Suscribirse</a>
                     </div>
                     <div className="hb-topbar-secondary">
