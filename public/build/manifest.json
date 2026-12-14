@@ -8,7 +8,7 @@
     "name": "instagram"
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-b61vaAik.js",
+    "file": "assets/main-C1ZDryZn.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
@@ -19,11 +19,11 @@
       "resources/js/admin/pages/ArticleForm.jsx"
     ],
     "css": [
-      "assets/main-Cx4eUsD7.css"
+      "assets/main-BvkhnfuL.css"
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-D_BUYSdY.js",
+    "file": "assets/ArticleForm-BFOVe8xB.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
@@ -34,7 +34,7 @@
     ]
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-Sk5mzZjx.js",
+    "file": "assets/main-Cv10wJZW.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
@@ -43,7 +43,7 @@
       "_instagram--Blcq1QI.js"
     ],
     "css": [
-      "assets/main-CqLZLD54.css"
+      "assets/main-CsdFF-O9.css"
     ]
   }
 }

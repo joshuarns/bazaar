@@ -6,7 +6,15 @@ export const articleHref = (article) => `/${article.category?.slug}/${article.sl
 export function ArticleImage({ article, ratio = '3x2', loading = 'lazy' }) {
     return (
         <div className={`hb-img hb-ratio-${ratio}`}>
-            {article.image_url && <img src={article.image_url} alt={article.title} loading={loading} />}
+            {article.image_url && (
+                <img
+                    src={article.image_url}
+                    alt={article.image_alt || article.title}
+                    loading={loading}
+                    // Encuadre elegido en el panel: el punto de enfoque nunca se recorta
+                    style={article.image_position ? { objectPosition: article.image_position } : undefined}
+                />
+            )}
         </div>
     );
 }

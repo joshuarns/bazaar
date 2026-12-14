@@ -21,7 +21,11 @@ body {
 .hb-editor-content blockquote { border-left: 3px solid #1d1d1b; padding-left: 1em; font-family: 'Libre Bodoni', Georgia, serif; font-size: 1.15em; }
 .hb-editor-content a { text-decoration: underline; color: #1d1d1b; }
 .hb-editor-content img { max-width: 100%; height: auto; }
-.hb-editor-content img.ProseMirror-selectednode { outline: 3px solid #1d1d1b; }
+.hb-editor-content figure { cursor: pointer; }
+.hb-editor-content figure img { display: block; }
+.hb-editor-content figcaption { margin-top: 6px; font-size: 13px; color: #475467; }
+.hb-editor-content figcaption small { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #98a2b3; }
+.hb-editor-content figure.ProseMirror-selectednode { outline: 3px solid #1d1d1b; outline-offset: 3px; }
 .hb-editor-content hr { border: 0; border-top: 1px solid #d0d5dd; margin: 1.5em 0; }
 
 /* Posts de Instagram (marco oficial) */

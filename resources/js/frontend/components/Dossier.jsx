@@ -14,7 +14,7 @@ export default function Dossier({ dossier }) {
 
             <div className="hb-dossier-content">
                 <div className="hb-dossier-bg">
-                    {dossier.image_url && <img src={dossier.image_url} alt="" loading="lazy" />}
+                    {dossier.image_url && <img src={dossier.image_url} alt="" loading="lazy" style={dossier.image_position ? { objectPosition: dossier.image_position } : undefined} />}
                 </div>
 
                 <Link to={`/${dossier.slug}`} className="hb-dossier-top">

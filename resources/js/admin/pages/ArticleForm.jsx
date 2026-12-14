@@ -1,18 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, ChevronDown, ExternalLink, Pencil } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, Eye, EyeOff, ExternalLink, Pencil } from 'lucide-react';
 import api from '../services/api';
 import RichTextEditor from '../components/RichTextEditor';
 import TagInput from '../components/TagInput';
 import ImageDrop from '../components/ImageDrop';
 import SearchPreview from '../components/SearchPreview';
+import ArticlePreview from '../components/ArticlePreview';
 import { useUI } from '../components/ui';
 
 const EMPTY = {
     title: '', slug: '', category_id: '', author: '', excerpt: '', content: '',
     tags: [], status: 'draft', schedule: 'now', published_at: '', featured: false,
     meta_title: '', meta_description: '',
+    image_alt: '', image_caption: '', image_credit: '', image_focus_x: null, image_focus_y: null,
 };
+
+const imageMetaFrom = (data) => ({
+    image_alt: data.image_alt ?? '',
+    image_caption: data.image_caption ?? '',
+    image_credit: data.image_credit ?? '',
+    image_focus_x: data.image_focus_x ?? null,
+    image_focus_y: data.image_focus_y ?? null,
+});
 
 const inputClass = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1d1d1b]';
 
@@ -102,7 +112,11 @@ export default function ArticleForm() {
     const [error, setError] = useState('');
     const [toast, setToast] = useState('');
     const [seoOpen, setSeoOpen] = useState(false);
+    const [previewOpen, setPreviewOpen] = useState(false);
+    const [imageUrl, setImageUrl] = useState(null);       // URL local de la imagen elegida, para la vista previa
+    const [barHeight, setBarHeight] = useState(64);
     const topRef = useRef(null);
+    const barRef = useRef(null);
     const { toast: notify, confirm } = useUI();
 
     // ── Carga ──
@@ -131,6 +145,7 @@ export default function ArticleForm() {
                 featured: Boolean(data.featured),
                 meta_title: data.meta_title ?? '',
                 meta_description: data.meta_description ?? '',
+                ...imageMetaFrom(data),
             };
             setForm(loaded);
             setSaved(loaded);
@@ -139,6 +154,21 @@ export default function ArticleForm() {
             setLoading(false);
         }).catch(() => { setError('No se pudo cargar el artículo.'); setLoading(false); });
     }, [id]);
+
+    useEffect(() => {
+        if (!image) { setImageUrl(null); return; }
+        const url = URL.createObjectURL(image);
+        setImageUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [image]);
+
+    // Altura de la barra de acciones: la barra del editor y la columna lateral se fijan justo debajo
+    useEffect(() => {
+        if (!barRef.current) return;
+        const observer = new ResizeObserver(([entry]) => setBarHeight(Math.ceil(entry.borderBoxSize?.[0]?.blockSize ?? entry.target.offsetHeight)));
+        observer.observe(barRef.current);
+        return () => observer.disconnect();
+    }, [loading]);
 
     const dirty = useMemo(
         () => JSON.stringify(form) !== JSON.stringify(saved) || Boolean(image) || removeImage,
@@ -160,6 +190,8 @@ export default function ArticleForm() {
         setToast('');
     }, [toast]);
 
+    const setImageMeta = (patch) => setForm(prev => ({ ...prev, ...patch }));
+
     const set = (name, value) => setForm(prev => ({
         ...prev,
         [name]: value,
@@ -171,6 +203,27 @@ export default function ArticleForm() {
     const wasPublished = original?.published && original?.published_at && new Date(original.published_at) <= new Date();
     const liveUrl = wasPublished && original?.category ? `/${original.category.slug}/${original.slug}` : null;
     const words = wordCount(form.content);
+
+    // Lo que ve la vista previa: el formulario tal cual, sin guardar
+    const previewArticle = useMemo(() => {
+        const hasFocus = form.image_focus_x !== null && form.image_focus_x !== '';
+        return {
+            title: form.title,
+            excerpt: form.excerpt,
+            content: form.content,
+            author: form.author,
+            category: category ? { name: category.name, slug: category.slug } : null,
+            tags: form.tags.map((name, i) => ({ id: i, name })),
+            image_url: imageUrl || (!removeImage ? original?.image_url : null) || null,
+            image_alt: form.image_alt,
+            image_caption: form.image_caption,
+            image_credit: form.image_credit,
+            image_position: hasFocus ? `${form.image_focus_x}% ${form.image_focus_y}%` : null,
+            published_at: form.status === 'published' && form.schedule === 'later' && form.published_at
+                ? new Date(form.published_at).toISOString()
+                : (original?.published_at || new Date().toISOString()),
+        };
+    }, [form, category, imageUrl, removeImage, original]);
 
     const primaryLabel = form.status === 'draft'
         ? 'Guardar borrador'
@@ -199,6 +252,8 @@ export default function ArticleForm() {
             title: form.title, slug: form.slug || slugify(form.title), category_id: form.category_id,
             author: form.author, excerpt: form.excerpt, content: form.content,
             tags: form.tags.join(', '), meta_title: form.meta_title, meta_description: form.meta_description,
+            image_alt: form.image_alt, image_caption: form.image_caption, image_credit: form.image_credit,
+            image_focus_x: form.image_focus_x ?? '', image_focus_y: form.image_focus_y ?? '',
             published: form.status === 'published' ? '1' : '0',
             featured: form.featured ? '1' : '0',
             // "Ahora" = vacío: el servidor conserva la fecha original o usa la actual
@@ -219,7 +274,8 @@ export default function ArticleForm() {
                 navigate(`/articles/${res.data.id}/edit`, { replace: true, state: { created: true } });
                 return;
             }
-            const next = { ...form, slug: res.data.slug };
+            // El servidor puede completar pie y crédito con los datos de la foto
+            const next = { ...form, slug: res.data.slug, ...imageMetaFrom(res.data) };
             setForm(next);
             setSaved(next);
             setOriginal(res.data);
@@ -280,11 +336,16 @@ export default function ArticleForm() {
     }
 
     return (
-        <form onSubmit={e => { e.preventDefault(); save(); }} className="max-w-6xl mx-auto" noValidate>
+        <form
+            onSubmit={e => { e.preventDefault(); save(); }}
+            className={`max-w-6xl mx-auto ${previewOpen ? 'xl:mr-[var(--preview-w)] xl:max-w-none' : ''}`}
+            style={{ '--editor-sticky-top': `${barHeight}px`, '--aside-top': `${barHeight + 16}px`, '--preview-w': 'min(46vw, 760px)' }}
+            noValidate
+        >
             <div ref={topRef} />
 
             {/* Barra de acciones fija */}
-            <div className="sticky top-0 z-30 -mx-6 -mt-6 mb-6 px-6 py-3 bg-gray-50/95 backdrop-blur border-b border-gray-200 flex flex-wrap items-center gap-3">
+            <div ref={barRef} className="sticky top-0 z-30 -mx-6 -mt-6 mb-6 px-6 py-3 bg-gray-50/95 backdrop-blur border-b border-gray-200 flex flex-wrap items-center gap-3">
                 <button type="button" onClick={goBack} aria-label="Volver a la lista" className="p-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-200">
                     <ArrowLeft size={18} />
                 </button>
@@ -296,6 +357,14 @@ export default function ArticleForm() {
                         {saving ? 'Guardando…' : dirty ? 'Cambios sin guardar' : isEditing ? 'Todo guardado' : 'Borrador nuevo'}
                     </p>
                 </div>
+                <button
+                    type="button"
+                    onClick={() => setPreviewOpen(o => !o)}
+                    aria-pressed={previewOpen}
+                    className={`inline-flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg ${previewOpen ? 'bg-gray-200 text-gray-900' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'}`}
+                >
+                    {previewOpen ? <EyeOff size={15} /> : <Eye size={15} />} Vista previa
+                </button>
                 {liveUrl && (
                     <a href={liveUrl} target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 px-3 py-2 rounded-lg hover:bg-gray-200">
                         Ver en el sitio <ExternalLink size={14} />
@@ -320,7 +389,7 @@ export default function ArticleForm() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+            <div className={`grid grid-cols-1 gap-6 items-start ${previewOpen ? '' : 'lg:grid-cols-[minmax(0,1fr)_320px]'}`}>
                 {/* ── Columna principal: escribir ── */}
                 <div className="space-y-6 min-w-0">
                     <Card>
@@ -419,7 +488,10 @@ export default function ArticleForm() {
                 </div>
 
                 {/* ── Columna lateral: publicar y organizar ── */}
-                <aside className="space-y-6 lg:sticky lg:top-20">
+                {/* Columna con su propio scroll: no hace falta bajar toda la página para llegar a la imagen */}
+                <aside
+                    className={`space-y-6 ${previewOpen ? '' : 'lg:sticky lg:top-[var(--aside-top)] lg:max-h-[calc(100vh_-_3.5rem_-_var(--aside-top)_-_1.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:-mr-2 lg:pr-2 lg:pb-2'}`}
+                >
                     <Card title="Publicación">
                         <Segmented
                             value={form.status}
@@ -496,13 +568,21 @@ export default function ArticleForm() {
                             currentUrl={original?.image_url}
                             removed={removeImage}
                             onFile={f => { setImage(f); setRemoveImage(false); }}
-                            onRemove={() => { setImage(null); setRemoveImage(Boolean(original?.image_url)); }}
+                            onRemove={() => {
+                                setImage(null);
+                                setRemoveImage(Boolean(original?.image_url));
+                                setImageMeta({ image_alt: '', image_caption: '', image_credit: '', image_focus_x: null, image_focus_y: null });
+                            }}
                             error={errors.image}
+                            meta={form}
+                            onMeta={setImageMeta}
+                            errors={errors}
                         />
                     </Card>
                 </aside>
             </div>
 
+            {previewOpen && <ArticlePreview article={previewArticle} onClose={() => setPreviewOpen(false)} />}
         </form>
     );
 }

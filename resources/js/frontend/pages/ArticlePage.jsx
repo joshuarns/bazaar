@@ -16,7 +16,7 @@ const formatDate = (iso) => {
     return `Publicado el ${date} a las ${time}`;
 };
 
-function ArticleSkeleton() {
+export function ArticleSkeleton() {
     return (
         <div className="hb-article" aria-busy="true">
             <div className="hb-article-head">
@@ -65,15 +65,30 @@ export default function ArticlePage() {
     if (status === 'notfound') return <NotFound />;
     if (status === 'error') return <NotFound title="No se pudo cargar el artículo" message="Inténtalo de nuevo en unos minutos." />;
 
+    return <ArticleView article={article} />;
+}
+
+/**
+ * Artículo completo. Lo usan la página pública y la vista previa del panel
+ * (que lo pinta con los datos del formulario, sin guardar).
+ */
+export function ArticleView({ article }) {
     const hasImage = Boolean(article.image_url);
 
     return (
         <article className="hb-article">
             <header className={`hb-article-head ${hasImage ? '' : 'no-image'}`}>
                 {hasImage && (
-                    <div className="hb-article-media">
+                    <figure className="hb-article-media">
                         <ArticleImage article={article} ratio="5x7" loading="eager" />
-                    </div>
+                        {(article.image_caption || article.image_credit) && (
+                            <figcaption className="hb-article-caption">
+                                {article.image_caption}
+                                {article.image_caption && article.image_credit && ' '}
+                                {article.image_credit && <small>{article.image_credit}</small>}
+                            </figcaption>
+                        )}
+                    </figure>
                 )}
                 <div className="hb-article-heading">
                     {article.category && (
@@ -82,7 +97,7 @@ export default function ArticlePage() {
                     <h1 className="hb-article-title">{article.title}</h1>
                     <div className="hb-article-signature">
                         {article.author && <span>Por <strong>{article.author}</strong></span>}
-                        <time dateTime={article.published_at}>{formatDate(article.published_at)}</time>
+                        {article.published_at && <time dateTime={article.published_at}>{formatDate(article.published_at)}</time>}
                     </div>
                 </div>
             </header>

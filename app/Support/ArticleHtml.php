@@ -22,7 +22,8 @@ class ArticleHtml
         'blockquote' => [],
         'a' => ['href', 'title', 'target'],
         'img' => ['src', 'alt', 'title'],
-        'figure' => [], 'figcaption' => [],
+        // Imágenes del cuerpo: <figure><img><figcaption>pie <small>crédito</small></figcaption></figure>
+        'figure' => [], 'figcaption' => [], 'small' => [],
         'div' => ['data-instagram'],
     ];
 

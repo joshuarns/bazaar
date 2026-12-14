@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import Image from '@tiptap/extension-image';
 import TextAlign from '@tiptap/extension-text-align';
 import {
     Bold, Italic, Underline, Strikethrough, Heading2, Heading3, Quote,
-    List, ListOrdered, Link, Unlink, ImagePlus, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight,
+    List, ListOrdered, Link, Unlink, ImagePlus, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight, Trash2, X,
 } from 'lucide-react';
 import api from '../services/api';
 import { Instagram } from './instagramExtension';
+import { Figure } from './figureExtension';
 import { parseInstagram } from '../../shared/instagram';
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
@@ -37,6 +37,54 @@ const InstagramIcon = () => (
 
 const Divider = () => <span className="w-px h-5 bg-gray-200 mx-1" aria-hidden="true" />;
 
+const metaInput = 'w-full border border-gray-200 rounded-md px-2.5 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#1d1d1b]';
+
+/**
+ * Datos de la imagen seleccionada en el editor. Cambia los atributos del
+ * nodo sin mover el foco, así se puede escribir aquí mientras la imagen
+ * sigue seleccionada.
+ */
+function FigurePanel({ editor, autoFocus, onAutoFocused }) {
+    const altRef = useRef(null);
+    const attrs = editor.getAttributes('figure');
+    const update = (name, value) => editor.chain().updateAttributes('figure', { [name]: value }).run();
+
+    useEffect(() => {
+        if (autoFocus) { altRef.current?.focus(); onAutoFocused(); }
+    }, [autoFocus]);
+
+    return (
+        <div className="px-3 py-3 border-b border-gray-200 bg-white" role="group" aria-label="Datos de la imagen">
+            <div className="flex gap-3">
+                <img src={attrs.src} alt="" className="hidden sm:block w-20 h-20 rounded-md object-cover bg-gray-100 shrink-0" />
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 min-w-0">
+                    <label className="block">
+                        <span className="block text-[11px] font-medium text-gray-500 mb-0.5">Texto alternativo <span className="text-gray-400 font-normal">· describe la foto para lectores de pantalla y Google</span></span>
+                        <input ref={altRef} value={attrs.alt || ''} onChange={e => update('alt', e.target.value)} maxLength={255} placeholder="Ej.: Modelo con abrigo rojo en la pasarela de Dior" className={metaInput} />
+                    </label>
+                    <label className="block">
+                        <span className="block text-[11px] font-medium text-gray-500 mb-0.5">Título <span className="text-gray-400 font-normal">· aparece al pasar el ratón</span></span>
+                        <input value={attrs.title || ''} onChange={e => update('title', e.target.value)} maxLength={255} className={metaInput} />
+                    </label>
+                    <label className="block">
+                        <span className="block text-[11px] font-medium text-gray-500 mb-0.5">Pie de foto</span>
+                        <input value={attrs.caption || ''} onChange={e => update('caption', e.target.value)} maxLength={500} placeholder="Se muestra bajo la imagen" className={metaInput} />
+                    </label>
+                    <label className="block">
+                        <span className="block text-[11px] font-medium text-gray-500 mb-0.5">Crédito</span>
+                        <input value={attrs.credit || ''} onChange={e => update('credit', e.target.value)} maxLength={255} placeholder="Ej.: Foto: Getty Images" className={metaInput} />
+                    </label>
+                </div>
+                <div className="flex flex-col gap-1 shrink-0">
+                    <button type="button" title="Listo" aria-label="Cerrar datos de la imagen" onClick={() => editor.chain().focus().setTextSelection(editor.state.selection.to).run()} className="p-1.5 rounded text-gray-500 hover:bg-gray-100"><X size={16} /></button>
+                    <button type="button" title="Quitar imagen" aria-label="Quitar imagen" onClick={() => editor.chain().focus().deleteSelection().run()} className="p-1.5 rounded text-red-600 hover:bg-red-50"><Trash2 size={16} /></button>
+                </div>
+            </div>
+            {!attrs.alt && <p className="mt-2 text-xs text-amber-700">Falta el texto alternativo.</p>}
+        </div>
+    );
+}
+
 /**
  * Editor visual del cuerpo de los artículos. Devuelve HTML por `onChange`;
  * el servidor lo limpia antes de guardarlo.
@@ -48,6 +96,7 @@ export default function RichTextEditor({ value, onChange }) {
     const [instagramOpen, setInstagramOpen] = useState(false);
     const [instagramUrl, setInstagramUrl] = useState('');
     const [instagramError, setInstagramError] = useState('');
+    const [focusFigure, setFocusFigure] = useState(false);
 
     const editor = useEditor({
         extensions: [
@@ -57,7 +106,7 @@ export default function RichTextEditor({ value, onChange }) {
                 codeBlock: false,
                 link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
             }),
-            Image,
+            Figure,
             Instagram,
             // Alineación de párrafos y subtítulos (se guarda como style="text-align: …")
             TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
@@ -114,8 +163,12 @@ export default function RichTextEditor({ value, onChange }) {
             const data = new FormData();
             data.append('image', file);
             const res = await api.post('/admin/uploads', data, { headers: { 'Content-Type': 'multipart/form-data' } });
-            const alt = window.prompt('Texto alternativo de la imagen (para accesibilidad)', '') || '';
-            chain().setImage({ src: res.data.url, alt }).run();
+            const { url, caption, credit } = res.data;
+            chain().setFigure({ src: url, alt: '', caption: caption || '', credit: credit || '' }).run();
+            // Se selecciona la imagen recién puesta para rellenar sus datos
+            let pos = null;
+            editor.state.doc.descendants((node, p) => { if (node.type.name === 'figure' && node.attrs.src === url) pos = p; });
+            if (pos !== null) { editor.commands.setNodeSelection(pos); setFocusFigure(true); }
         } catch (err) {
             setUploadError(err.response?.data?.message || 'No se pudo subir la imagen');
         } finally {
@@ -123,8 +176,12 @@ export default function RichTextEditor({ value, onChange }) {
         }
     };
 
+    const figureSelected = editor.isActive('figure');
+
     return (
-        <div className="border border-gray-200 rounded-lg focus-within:ring-2 focus-within:ring-[#1d1d1b]">
+        <div className="border border-gray-200 rounded-lg bg-white focus-within:ring-2 focus-within:ring-[#1d1d1b]">
+            {/* Herramientas fijas: siguen a la vista mientras se baja por el texto */}
+            <div className="sticky z-20 rounded-t-lg shadow-[0_1px_0_rgba(0,0,0,0.04)]" style={{ top: 'var(--editor-sticky-top, 0px)' }}>
             <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 bg-gray-50 rounded-t-lg">
                 <ToolbarButton title="Negrita" active={editor.isActive('bold')} onClick={() => chain().toggleBold().run()}><Bold size={16} /></ToolbarButton>
                 <ToolbarButton title="Cursiva" active={editor.isActive('italic')} onClick={() => chain().toggleItalic().run()}><Italic size={16} /></ToolbarButton>
@@ -173,7 +230,9 @@ export default function RichTextEditor({ value, onChange }) {
                     {instagramError && <p role="alert" className="mt-1.5 text-xs text-red-600">{instagramError}</p>}
                 </div>
             )}
+            {figureSelected && <FigurePanel editor={editor} autoFocus={focusFigure} onAutoFocused={() => setFocusFigure(false)} />}
             {uploadError && <div className="px-4 py-2 text-sm text-red-600 bg-red-50">{uploadError}</div>}
+            </div>
             <EditorContent editor={editor} />
         </div>
     );

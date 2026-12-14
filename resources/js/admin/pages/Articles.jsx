@@ -203,7 +203,7 @@ export default function Articles() {
                                         <td className="py-3 pr-4">
                                             <div className="flex gap-3">
                                                 {a.image_url
-                                                    ? <img src={a.image_url} alt="" loading="lazy" className="w-14 h-10 rounded-md object-cover bg-gray-100 shrink-0" />
+                                                    ? <img src={a.image_url} alt="" loading="lazy" style={a.image_position ? { objectPosition: a.image_position } : undefined} className="w-14 h-10 rounded-md object-cover bg-gray-100 shrink-0" />
                                                     : <span className="w-14 h-10 rounded-md bg-gray-100 shrink-0" aria-hidden="true" />}
                                                 <div className="min-w-0">
                                                     <Link to={`/articles/${a.id}/edit`} className="font-medium text-gray-900 hover:underline line-clamp-2">

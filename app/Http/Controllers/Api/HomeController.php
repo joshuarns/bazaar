@@ -52,6 +52,7 @@ class HomeController extends Controller
                     'title'     => $dossierCategory->name,
                     'slug'      => $dossierCategory->slug,
                     'image_url' => $articles->first()->image_url,
+                    'image_position' => $articles->first()->image_position,
                     'articles'  => $articles->skip(1)->take(3)->values(),
                 ];
             }
