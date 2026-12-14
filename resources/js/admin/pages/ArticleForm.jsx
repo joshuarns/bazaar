@@ -339,13 +339,14 @@ export default function ArticleForm() {
         <form
             onSubmit={e => { e.preventDefault(); save(); }}
             className={`max-w-6xl mx-auto ${previewOpen ? 'xl:mr-[var(--preview-w)] xl:max-w-none' : ''}`}
-            style={{ '--editor-sticky-top': `${barHeight}px`, '--aside-top': `${barHeight + 16}px`, '--preview-w': 'min(46vw, 760px)' }}
+            style={{ '--editor-sticky-top': `${barHeight - 24}px`, '--aside-top': `${barHeight - 8}px`, '--preview-w': 'min(46vw, 760px)' }}
             noValidate
         >
             <div ref={topRef} />
 
             {/* Barra de acciones fija */}
-            <div ref={barRef} className="sticky top-0 z-30 -mx-6 -mt-6 mb-6 px-6 py-3 bg-gray-50/95 backdrop-blur border-b border-gray-200 flex flex-wrap items-center gap-3">
+            {/* -top-6: el área principal tiene 24 px de relleno; sin esto queda un hueco encima de la barra */}
+            <div ref={barRef} className="sticky -top-6 z-30 -mx-6 -mt-6 mb-6 px-6 py-3 bg-gray-50/95 backdrop-blur border-b border-gray-200 flex flex-wrap items-center gap-3">
                 <button type="button" onClick={goBack} aria-label="Volver a la lista" className="p-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-200">
                     <ArrowLeft size={18} />
                 </button>
@@ -490,7 +491,7 @@ export default function ArticleForm() {
                 {/* ── Columna lateral: publicar y organizar ── */}
                 {/* Columna con su propio scroll: no hace falta bajar toda la página para llegar a la imagen */}
                 <aside
-                    className={`space-y-6 ${previewOpen ? '' : 'lg:sticky lg:top-[var(--aside-top)] lg:max-h-[calc(100vh_-_3.5rem_-_var(--aside-top)_-_1.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:-mr-2 lg:pr-2 lg:pb-2'}`}
+                    className={`space-y-6 ${previewOpen ? '' : 'lg:sticky lg:top-[var(--aside-top)] lg:max-h-[calc(100vh_-_3.5rem_-_var(--aside-top)_-_3rem)] lg:overflow-y-auto lg:overscroll-contain lg:-mr-2 lg:pr-2 lg:pb-2'}`}
                 >
                     <Card title="Publicación">
                         <Segmented
