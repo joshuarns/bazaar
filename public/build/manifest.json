@@ -7,6 +7,10 @@
     "file": "assets/instagram--Blcq1QI.js",
     "name": "instagram"
   },
+  "resources/images/logo-harpers-bazaar.webp": {
+    "file": "assets/logo-harpers-bazaar-tWbiLykM.webp",
+    "src": "resources/images/logo-harpers-bazaar.webp"
+  },
   "resources/js/admin/main.jsx": {
     "file": "assets/main-Dy_SfxgZ.js",
     "name": "main",
@@ -34,7 +38,7 @@
     ]
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-CW8vTmVE.js",
+    "file": "assets/main-1qQJrpIu.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
@@ -44,6 +48,9 @@
     ],
     "css": [
       "assets/main-DGI7f_7h.css"
+    ],
+    "assets": [
+      "assets/logo-harpers-bazaar-tWbiLykM.webp"
     ]
   }
 }
