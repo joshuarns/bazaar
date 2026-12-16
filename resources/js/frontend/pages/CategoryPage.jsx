@@ -4,7 +4,8 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import ArticleSection from '../components/ArticleSection';
 import ArticleGrid, { Pagination } from '../components/ArticleGrid';
-import { AdSlot, KiosquePush, NewsletterPush } from '../components/AsidePushes';
+import { KiosquePush, NewsletterPush } from '../components/AsidePushes';
+import { BannerPage, BannerSlot } from '../banners/banners';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import NotFound from './NotFound';
 
@@ -43,6 +44,7 @@ export default function CategoryPage() {
     const rest = page === 1 ? articles.slice(6) : articles;
 
     return (
+        <BannerPage type="category" category={{ id: data.id, slug: data.slug, name: data.name }}>
         <div className="hb-category">
             <header className="hb-category-head">
                 <h1 className="hb-title hb-title--medium hb-title--underline">{data.name}</h1>
@@ -56,7 +58,9 @@ export default function CategoryPage() {
             ) : (
                 <>
                     {top.length > 0 && <ArticleSection articles={top} aside={<NewsletterPush />} />}
-                    <ArticleGrid articles={rest} aside={top.length ? <KiosquePush /> : <AdSlot />} />
+                    {top.length > 0 && rest.length > 0 && <BannerSlot id="category.middle" />}
+                    <ArticleGrid articles={rest} aside={<BannerSlot id="category.aside" fallback={top.length ? <KiosquePush /> : null} />} />
+                    <BannerSlot id="category.bottom" />
                     <Pagination
                         current={meta.current_page}
                         last={meta.last_page}
@@ -65,5 +69,6 @@ export default function CategoryPage() {
                 </>
             )}
         </div>
+        </BannerPage>
     );
 }

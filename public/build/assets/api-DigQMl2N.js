@@ -1,0 +1,1 @@
+import{t as e}from"./axios-jAO7JF5N.js";var t=e.create({baseURL:`/api`,withCredentials:!0,headers:{Accept:`application/json`,"Content-Type":`application/json`,"X-Requested-With":`XMLHttpRequest`}});export{t};

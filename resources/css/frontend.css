@@ -88,7 +88,6 @@ body {
 .hb-section-aside > * { position: sticky; top: 100px; }
 
 /* Aside pushes */
-.hb-ad { width: 300px; height: 600px; display: flex; align-items: center; justify-content: center; color: #98a2b3; font-size: 12px; }
 .hb-push {
     display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;
     padding: 24px; background: var(--cream); border: 1px solid var(--border-soft);
@@ -153,4 +152,77 @@ body {
 
 @media (max-width: 600px) {
     .hb-section-list { grid-template-columns: 1fr; }
+}
+
+/* ───────────── Banners ───────────── */
+.hb-banner { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hb-banner-label { font-family: Arial, sans-serif; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hb-banner img { display: block; width: 100%; height: auto; }
+.hb-banner--horizontal { width: 100%; }
+.hb-banner--horizontal a, .hb-banner--horizontal > img { max-width: 1260px; width: 100%; }
+.hb-banner--vertical { width: 300px; }
+.hb-banner--vertical a { width: 100%; }
+.hb-inline-slot:empty { display: none; }
+
+/* Modo colocación (lo abre el panel) */
+.hb-placing { padding-bottom: 72px; }
+.hb-place {
+    font-family: Arial, sans-serif; font-size: 13px; color: #1d1d1b;
+    border: 2px dashed #4f46e5; background: rgba(79, 70, 229, .06); border-radius: 6px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.hb-place--horizontal { width: 100%; min-height: 120px; justify-content: center; }
+.hb-place--vertical { width: 300px; min-height: 360px; }
+.hb-place-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hb-place-tag { background: #4f46e5; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+.hb-place-name { font-weight: 600; }
+.hb-place-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.hb-place-list li { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e4e7ec; border-radius: 6px; padding: 6px; }
+.hb-place-list img { width: 64px; height: 40px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+.hb-place-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.hb-place-info strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-place-info small, .hb-place-note { color: #667085; font-size: 12px; margin: 0; }
+.hb-place button, .hb-placebar button, .hb-placebar a, .hb-dialog button {
+    font: 600 13px Arial, sans-serif; border: 1px solid #d0d5dd; background: #fff; color: #1d1d1b;
+    border-radius: 6px; padding: 7px 12px; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.hb-place button.is-primary, .hb-dialog button.is-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.hb-place button:disabled, .hb-dialog button:disabled { opacity: .5; cursor: default; }
+.hb-place-actions { display: flex; justify-content: center; }
+
+.hb-placebar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000;
+    display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    background: #1d1d1b; color: #fff; font: 13px/1.4 Arial, sans-serif;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.2);
+}
+.hb-placebar-title { font-weight: 700; background: #4f46e5; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+.hb-placebar-msg { flex: 1; min-width: 0; }
+.hb-placebar-msg a { color: #c7d2fe; text-decoration: underline; }
+.hb-placebar-actions { display: flex; gap: 8px; }
+
+.hb-dialog-backdrop { position: fixed; inset: 0; z-index: 1100; background: rgba(16, 24, 40, .5); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.hb-dialog {
+    width: 100%; max-width: 480px; max-height: calc(100vh - 32px); overflow-y: auto;
+    background: #fff; color: #1d1d1b; border-radius: 12px; padding: 24px;
+    font: 14px/1.4 Arial, sans-serif; display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+}
+.hb-dialog h2 { margin: 0; font-size: 18px; }
+.hb-dialog-where { margin: -12px 0 0; color: #667085; font-size: 13px; }
+.hb-dialog-field { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.hb-dialog-label { font-weight: 600; font-size: 13px; padding: 0; }
+.hb-dialog-field input[type=url], .hb-dialog-field input:not([type]) { border: 1px solid #d0d5dd; border-radius: 6px; padding: 8px 10px; font: inherit; }
+.hb-dialog-field small { color: #667085; font-size: 12px; }
+.hb-dialog-file { align-self: flex-start; }
+.hb-dialog-preview { display: block; max-width: 100%; max-height: 180px; object-fit: contain; border: 1px solid #e4e7ec; border-radius: 6px; background: #f2f4f7; }
+.hb-dialog-preview--vertical { max-height: 240px; }
+.hb-dialog-radio { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.hb-dialog-error { color: #d92d20; font-size: 12px; }
+.hb-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+@media (max-width: 999px) {
+    .hb-placebar { flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
+    .hb-placebar-msg { flex-basis: 100%; order: 3; }
+    .hb-placing { padding-bottom: 130px; }
 }

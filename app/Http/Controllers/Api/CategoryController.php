@@ -20,6 +20,7 @@ class CategoryController extends Controller
             ->paginate(self::PER_PAGE);
 
         return response()->json([
+            'id'       => $category->id,
             'name'     => $category->name,
             'slug'     => $category->slug,
             'articles' => $page->items(),

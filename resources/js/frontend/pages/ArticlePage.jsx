@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { SITE_NAME } from '../site';
 import { Link, useParams } from 'react-router-dom';
 import api from '../services/api';
 import { ArticleImage, VerticalCard } from '../components/ArticleCard';
-import { AdSlot } from '../components/AsidePushes';
+import { BannerPage, BannerSlot } from '../banners/banners';
 import { SmallChevron } from '../components/Icons';
 import { mountInstagram } from '../../shared/instagram';
 import useDocumentMeta from '../hooks/useDocumentMeta';
@@ -31,17 +32,47 @@ export function ArticleSkeleton() {
     );
 }
 
-/** Cuerpo del artículo; los posts de Instagram se montan sobre sus marcadores. */
+/** Huecos para banners dentro del texto: tras estos párrafos, si sigue habiendo texto después. */
+const INLINE_SLOTS = [{ id: 'article.inline.1', after: 3 }, { id: 'article.inline.2', after: 8 }];
+
+/**
+ * Cuerpo del artículo; los posts de Instagram se montan sobre sus marcadores
+ * y los banners entre párrafos se pintan en huecos insertados en el texto.
+ */
 const ArticleBody = React.memo(function ArticleBody({ html }) {
     const ref = useRef(null);
+    const [anchors, setAnchors] = useState([]);
+
     useEffect(() => {
-        const unmounts = [...ref.current.querySelectorAll('[data-instagram]')].map(el => {
+        const body = ref.current;
+        const unmounts = [...body.querySelectorAll('[data-instagram]')].map(el => {
             el.classList.add('hb-instagram');
             return mountInstagram(el, el.dataset.instagram);
         });
-        return () => unmounts.forEach(fn => fn());
+
+        const paragraphs = [...body.children].filter(el => el.tagName === 'P');
+        const created = INLINE_SLOTS.flatMap(({ id, after }) => {
+            const p = paragraphs[after - 1];
+            if (!p || !p.nextElementSibling) return [];
+            const el = document.createElement('div');
+            el.className = 'hb-inline-slot';
+            p.after(el);
+            return [{ id, el }];
+        });
+        setAnchors(created);
+
+        return () => {
+            unmounts.forEach(fn => fn());
+            created.forEach(({ el }) => el.remove());
+        };
     }, [html]);
-    return <div ref={ref} className="hb-article-body" dangerouslySetInnerHTML={{ __html: html }} />;
+
+    return (
+        <>
+            <div ref={ref} className="hb-article-body" dangerouslySetInnerHTML={{ __html: html }} />
+            {anchors.map(({ id, el }) => createPortal(<BannerSlot id={id} />, el, id))}
+        </>
+    );
 });
 
 export default function ArticlePage() {
@@ -76,6 +107,7 @@ export function ArticleView({ article }) {
     const hasImage = Boolean(article.image_url);
 
     return (
+        <BannerPage type="article" article={{ id: article.id, title: article.title }} category={article.category}>
         <article className="hb-article">
             <header className={`hb-article-head ${hasImage ? '' : 'no-image'}`}>
                 {hasImage && (
@@ -110,6 +142,8 @@ export function ArticleView({ article }) {
                     <ArticleBody html={article.content} />
                 )}
 
+                <BannerSlot id="article.end" />
+
                 <a href="#" className="hb-article-push">
                     <div className="hb-article-push-text">
                         <div className="hb-push-title">La Newsletter {SITE_NAME}</div>
@@ -128,7 +162,7 @@ export function ArticleView({ article }) {
                 )}
             </div>
 
-            <aside className="hb-article-aside"><AdSlot /></aside>
+            <aside className="hb-article-aside"><BannerSlot id="article.aside" /></aside>
 
             {article.related?.length > 0 && (
                 <section className="hb-related">
@@ -139,5 +173,6 @@ export function ArticleView({ article }) {
                 </section>
             )}
         </article>
+        </BannerPage>
     );
 }

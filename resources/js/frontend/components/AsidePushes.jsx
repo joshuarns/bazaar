@@ -3,10 +3,6 @@ import { SITE_NAME } from '../site';
 import MagazineCover from './MagazineCover';
 import { SmallChevron } from './Icons';
 
-export function AdSlot() {
-    return <div className="hb-ad">Publicidad</div>;
-}
-
 export function NewsletterPush() {
     return (
         <a href="#" className="hb-push">

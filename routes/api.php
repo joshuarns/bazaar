@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::get('/home', HomeController::class);
 Route::get('/articles/{category}/{slug}', [ArticleController::class, 'show']);
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
+Route::get('/banners', \App\Http\Controllers\Api\BannerController::class)->middleware('throttle:120,1');
 
 // --- Admin API (requires auth) ---
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {

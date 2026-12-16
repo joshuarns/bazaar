@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import PlacementProvider from '../banners/PlacementProvider';
 
 /** Al cambiar de página se vuelve arriba (el navegador no lo hace solo en una SPA). */
 function ScrollToTop() {
@@ -12,6 +13,7 @@ function ScrollToTop() {
 
 export default function FrontendLayout() {
     return (
+        <PlacementProvider>
         <div className="min-h-screen">
             <ScrollToTop />
             <Header />
@@ -24,5 +26,6 @@ export default function FrontendLayout() {
             </main>
             <Footer />
         </div>
+        </PlacementProvider>
     );
 }

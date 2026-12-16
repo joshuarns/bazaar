@@ -1,53 +1,99 @@
 {
-  "_axios-r8UuSPUM.js": {
-    "file": "assets/axios-r8UuSPUM.js",
+  "_api-DigQMl2N.js": {
+    "file": "assets/api-DigQMl2N.js",
+    "name": "api",
+    "imports": [
+      "_axios-jAO7JF5N.js"
+    ]
+  },
+  "_axios-jAO7JF5N.js": {
+    "file": "assets/axios-jAO7JF5N.js",
     "name": "axios"
   },
   "_instagram--Blcq1QI.js": {
     "file": "assets/instagram--Blcq1QI.js",
     "name": "instagram"
   },
+  "_preload-helper-KrryvqVO.js": {
+    "file": "assets/preload-helper-KrryvqVO.js",
+    "name": "preload-helper",
+    "imports": [
+      "_axios-jAO7JF5N.js"
+    ]
+  },
   "resources/images/logo-harpers-bazaar.webp": {
     "file": "assets/logo-harpers-bazaar-tWbiLykM.webp",
     "src": "resources/images/logo-harpers-bazaar.webp"
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-Dy_SfxgZ.js",
+    "file": "assets/main-C8sOUhxq.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
     "imports": [
-      "_axios-r8UuSPUM.js"
+      "_axios-jAO7JF5N.js",
+      "_preload-helper-KrryvqVO.js",
+      "_api-DigQMl2N.js"
     ],
     "dynamicImports": [
       "resources/js/admin/pages/ArticleForm.jsx"
     ],
     "css": [
-      "assets/main-CD_kprw_.css"
+      "assets/main-BC_w9pKW.css"
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-T3WLjWCy.js",
+    "file": "assets/ArticleForm-BH0JLtJ-.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
     "imports": [
-      "_axios-r8UuSPUM.js",
+      "_axios-jAO7JF5N.js",
+      "_preload-helper-KrryvqVO.js",
       "resources/js/admin/main.jsx",
+      "_api-DigQMl2N.js",
       "_instagram--Blcq1QI.js"
     ]
   },
+  "resources/js/frontend/banners/PlacementBar.jsx": {
+    "file": "assets/PlacementBar-hBqKQqqa.js",
+    "name": "PlacementBar",
+    "src": "resources/js/frontend/banners/PlacementBar.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_axios-jAO7JF5N.js",
+      "_api-DigQMl2N.js",
+      "resources/js/frontend/main.jsx"
+    ]
+  },
+  "resources/js/frontend/banners/PlacementMarker.jsx": {
+    "file": "assets/PlacementMarker-83A5gRok.js",
+    "name": "PlacementMarker",
+    "src": "resources/js/frontend/banners/PlacementMarker.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_axios-jAO7JF5N.js",
+      "_preload-helper-KrryvqVO.js",
+      "_api-DigQMl2N.js",
+      "resources/js/frontend/main.jsx"
+    ]
+  },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-1qQJrpIu.js",
+    "file": "assets/main-CwdsI4bp.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
     "imports": [
-      "_axios-r8UuSPUM.js",
+      "_axios-jAO7JF5N.js",
+      "_preload-helper-KrryvqVO.js",
       "_instagram--Blcq1QI.js"
     ],
+    "dynamicImports": [
+      "resources/js/frontend/banners/PlacementMarker.jsx",
+      "resources/js/frontend/banners/PlacementBar.jsx"
+    ],
     "css": [
-      "assets/main-DGI7f_7h.css"
+      "assets/main-CKxv907q.css"
     ],
     "assets": [
       "assets/logo-harpers-bazaar-tWbiLykM.webp"
