@@ -8,7 +8,7 @@
     "name": "instagram"
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-Cuq2wIIX.js",
+    "file": "assets/main-Dy_SfxgZ.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
@@ -23,7 +23,7 @@
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-DtGeswtX.js",
+    "file": "assets/ArticleForm-T3WLjWCy.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,

@@ -22,8 +22,11 @@ const inputClass = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm f
  * "Quitar". Con imagen puesta se edita el encuadre (clic o arrastre sobre la
  * foto para fijar el punto que nunca se recorta, o detección automática), se
  * ven los recortes de cada formato y se rellenan sus metadatos.
+ *
+ * Sin `onMeta` (p. ej. banners) solo muestra la imagen con "Cambiar" y "Quitar".
  */
-export default function ImageDrop({ file, currentUrl, removed, onFile, onRemove, error, meta, onMeta, errors = {} }) {
+export default function ImageDrop({ file, currentUrl, removed, onFile, onRemove, error, meta = {}, onMeta, errors = {} }) {
+    const withMeta = typeof onMeta === 'function';
     const input = useRef(null);
     const imgRef = useRef(null);
     const autoPending = useRef(false);
@@ -44,7 +47,7 @@ export default function ImageDrop({ file, currentUrl, removed, onFile, onRemove,
     const focus = meta.image_focus_x !== null && meta.image_focus_x !== '' && meta.image_focus_x !== undefined
         ? { x: Number(meta.image_focus_x), y: Number(meta.image_focus_y) }
         : null;
-    const setFocus = (f) => onMeta({ image_focus_x: f ? f.x : null, image_focus_y: f ? f.y : null });
+    const setFocus = (f) => withMeta && onMeta({ image_focus_x: f ? f.x : null, image_focus_y: f ? f.y : null });
 
     const pick = (f) => {
         if (!f) return;
@@ -54,7 +57,7 @@ export default function ImageDrop({ file, currentUrl, removed, onFile, onRemove,
         setNotice('');
         // Foto nueva: el encuadre anterior ya no sirve; se calcula al cargarla
         setFocus(null);
-        autoPending.current = true;
+        autoPending.current = withMeta;
         onFile(f);
     };
 
@@ -114,6 +117,32 @@ export default function ImageDrop({ file, currentUrl, removed, onFile, onRemove,
                 </button>
                 <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} />
                 {(localError || error) && <p className="mt-1.5 text-xs text-red-600">{localError || error}</p>}
+            </div>
+        );
+    }
+
+    const actions = (
+        <>
+            <div className="flex gap-2">
+                <button type="button" onClick={() => input.current?.click()} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs border border-gray-200 rounded-lg py-2 hover:bg-gray-50">
+                    <RefreshCw size={13} /> Cambiar
+                </button>
+                <button type="button" onClick={() => { onRemove(); setNotice(''); if (input.current) input.current.value = ''; }} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs border border-gray-200 rounded-lg py-2 text-red-600 hover:bg-red-50">
+                    <Trash2 size={13} /> Quitar
+                </button>
+            </div>
+            <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} />
+            {(localError || error) && <p className="text-xs text-red-600">{localError || error}</p>}
+        </>
+    );
+
+    if (!withMeta) {
+        return (
+            <div className="space-y-3">
+                <div className="bg-gray-100 rounded-lg border border-gray-200 flex justify-center overflow-hidden">
+                    <img src={src} alt="Vista previa" className="block max-h-[300px] w-auto max-w-full" />
+                </div>
+                {actions}
             </div>
         );
     }
@@ -197,16 +226,7 @@ export default function ImageDrop({ file, currentUrl, removed, onFile, onRemove,
                 </div>
             </div>
 
-            <div className="flex gap-2">
-                <button type="button" onClick={() => input.current?.click()} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs border border-gray-200 rounded-lg py-2 hover:bg-gray-50">
-                    <RefreshCw size={13} /> Cambiar
-                </button>
-                <button type="button" onClick={() => { onRemove(); setNotice(''); if (input.current) input.current.value = ''; }} className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs border border-gray-200 rounded-lg py-2 text-red-600 hover:bg-red-50">
-                    <Trash2 size={13} /> Quitar
-                </button>
-            </div>
-            <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} />
-            {(localError || error) && <p className="text-xs text-red-600">{localError || error}</p>}
+            {actions}
         </div>
     );
 }
