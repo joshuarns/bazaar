@@ -48,11 +48,24 @@ export const BookIcon = () => (
     </svg>
 );
 
-const Social = ({ children, label }) => (
-    <a href="#" aria-label={label} className="hb-social-link">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{children}</svg>
-    </a>
-);
+/** Cuentas oficiales. Las redes sin enlace no se muestran. */
+export const SOCIAL_URLS = {
+    Facebook: 'https://www.facebook.com/share/1EDFn6DC65/',
+    Instagram: 'https://www.instagram.com/harpersbazaarmx/',
+    Pinterest: null,
+    TikTok: null,
+    LinkedIn: null,
+};
+
+const Social = ({ children, label }) => {
+    const href = SOCIAL_URLS[label];
+    if (!href) return null;
+    return (
+        <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (se abre en otra pestaña)`} title={label} className="hb-social-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{children}</svg>
+        </a>
+    );
+};
 
 /** Iconos de redes; toman el color del contenedor (blanco en el footer, oscuro en el menú). */
 export const SocialLinks = () => (

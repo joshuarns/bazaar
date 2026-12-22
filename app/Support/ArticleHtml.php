@@ -24,7 +24,8 @@ class ArticleHtml
         'img' => ['src', 'alt', 'title'],
         // Imágenes del cuerpo: <figure><img><figcaption>pie <small>crédito</small></figcaption></figure>
         'figure' => [], 'figcaption' => [], 'small' => [],
-        'div' => ['data-instagram'],
+        // Posts de Instagram y bloques de imágenes en paralelo
+        'div' => ['data-instagram', 'data-gallery'],
     ];
 
     private static ?HtmlSanitizer $sanitizer = null;
@@ -68,6 +69,8 @@ class ArticleHtml
             ->withAttributeSanitizer(new TextAlignStyleSanitizer())
             // data-instagram solo admite enlaces a publicaciones (ver InstagramAttributeSanitizer)
             ->withAttributeSanitizer(new InstagramAttributeSanitizer())
+            // data-gallery solo admite el número de columnas (ver GalleryAttributeSanitizer)
+            ->withAttributeSanitizer(new GalleryAttributeSanitizer())
             ->withMaxInputLength(500_000);
 
         foreach (self::ELEMENTS as $element => $attributes) {

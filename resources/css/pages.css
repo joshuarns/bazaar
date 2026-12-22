@@ -56,6 +56,15 @@ a.hb-pill:hover { background: var(--fg); color: #fff; }
 .hb-related-title { font-family: var(--serif-display); font-weight: 400; font-size: 48px; line-height: 1.2; text-align: center; text-transform: uppercase; padding-top: 32px; border-top: 1px solid var(--fg); margin: 0; }
 .hb-related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; list-style: none; margin: 0; padding: 0; }
 
+/* Imágenes en paralelo */
+.hb-article-body [data-gallery] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.hb-article-body [data-gallery] figure { margin: 0; }
+@media (max-width: 600px) {
+    .hb-article-body [data-gallery] { gap: 8px; }
+    .hb-article-body [data-gallery="3"] { grid-auto-flow: row; }
+    .hb-article-body [data-gallery] figcaption { font-size: 12px; }
+}
+
 /* Posts de Instagram (marco oficial) */
 .hb-instagram { max-width: 540px; margin-left: auto; margin-right: auto; text-align: center; }
 .hb-instagram iframe { display: block; width: 100%; height: 640px; border: 1px solid #dbdbdb; border-radius: 4px; background: #fff; }

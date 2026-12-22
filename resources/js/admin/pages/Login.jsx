@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button, Field, inputClass } from '../components/ui';
+import HarpersLogo from '../../shared/HarpersLogo';
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -37,7 +38,7 @@ export default function Login() {
     return (
         <div className="min-h-screen grid lg:grid-cols-2 bg-white">
             <div className="hidden lg:flex flex-col justify-between bg-[#16161a] p-12 text-white">
-                <span className="font-serif text-2xl tracking-[0.25em]">BAZAAR</span>
+                <HarpersLogo className="h-14 w-auto self-start text-white" />
                 <div>
                     <p className="font-serif text-4xl leading-tight max-w-md">Moda, belleza y cultura, escritas por tu equipo.</p>
                     <p className="mt-4 text-sm text-white/50">Panel de redacción</p>
@@ -48,7 +49,7 @@ export default function Login() {
             <div className="flex items-center justify-center px-6 py-12">
                 <div className="w-full max-w-sm">
                     <div className="lg:hidden text-center mb-10">
-                        <span className="font-serif text-3xl tracking-[0.25em] text-gray-900">BAZAAR</span>
+                        <HarpersLogo className="h-12 w-auto mx-auto text-gray-900" />
                     </div>
                     <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Inicia sesión</h1>
                     <p className="mt-1 text-sm text-gray-500">Entra con el email y la contraseña de tu cuenta.</p>

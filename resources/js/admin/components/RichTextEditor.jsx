@@ -4,11 +4,12 @@ import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import {
     Bold, Italic, Underline, Strikethrough, Heading2, Heading3, Quote,
-    List, ListOrdered, Link, Unlink, ImagePlus, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight, Trash2, X,
+    List, ListOrdered, Link, Unlink, ImagePlus, Columns2, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight, Trash2, X,
 } from 'lucide-react';
 import api from '../services/api';
 import { Instagram } from './instagramExtension';
 import { Figure } from './figureExtension';
+import { Gallery, MAX_GALLERY } from './galleryExtension';
 import { parseInstagram } from '../../shared/instagram';
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
@@ -91,6 +92,7 @@ function FigurePanel({ editor, autoFocus, onAutoFocused }) {
  */
 export default function RichTextEditor({ value, onChange }) {
     const fileInput = useRef(null);
+    const galleryInput = useRef(null);
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState('');
     const [instagramOpen, setInstagramOpen] = useState(false);
@@ -107,6 +109,7 @@ export default function RichTextEditor({ value, onChange }) {
                 link: { openOnClick: false, autolink: true, defaultProtocol: 'https' },
             }),
             Figure,
+            Gallery,
             Instagram,
             // Alineación de párrafos y subtítulos (se guarda como style="text-align: …")
             TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
@@ -176,6 +179,35 @@ export default function RichTextEditor({ value, onChange }) {
         }
     };
 
+    const uploadGallery = async (e) => {
+        const files = [...(e.target.files || [])];
+        e.target.value = '';
+        if (!files.length) return;
+        if (files.length < 2 || files.length > MAX_GALLERY) {
+            setUploadError(`Elige de 2 a ${MAX_GALLERY} imágenes a la vez (mantén pulsado Cmd o Ctrl para elegir varias).`);
+            return;
+        }
+        setUploading(true);
+        setUploadError('');
+        try {
+            const results = await Promise.all(files.map(file => {
+                const data = new FormData();
+                data.append('image', file);
+                return api.post('/admin/uploads', data, { headers: { 'Content-Type': 'multipart/form-data' } }).then(res => res.data);
+            }));
+            const figures = results.map(({ url, caption, credit }) => ({ src: url, alt: '', caption: caption || '', credit: credit || '' }));
+            chain().setGallery(figures).run();
+            // Se selecciona la primera para rellenar sus datos
+            let pos = null;
+            editor.state.doc.descendants((node, p) => { if (pos === null && node.type.name === 'figure' && node.attrs.src === figures[0].src) pos = p; });
+            if (pos !== null) { editor.commands.setNodeSelection(pos); setFocusFigure(true); }
+        } catch (err) {
+            setUploadError(err.response?.data?.message || 'No se pudieron subir las imágenes');
+        } finally {
+            setUploading(false);
+        }
+    };
+
     const figureSelected = editor.isActive('figure');
 
     return (
@@ -201,12 +233,14 @@ export default function RichTextEditor({ value, onChange }) {
                 <ToolbarButton title="Enlace" active={editor.isActive('link')} onClick={setLink}><Link size={16} /></ToolbarButton>
                 <ToolbarButton title="Quitar enlace" disabled={!editor.isActive('link')} onClick={() => chain().unsetLink().run()}><Unlink size={16} /></ToolbarButton>
                 <ToolbarButton title={uploading ? 'Subiendo imagen…' : 'Insertar imagen'} disabled={uploading} onClick={() => fileInput.current?.click()}><ImagePlus size={16} /></ToolbarButton>
+                <ToolbarButton title={uploading ? 'Subiendo imágenes…' : `Imágenes en paralelo (2 o ${MAX_GALLERY})`} disabled={uploading} onClick={() => galleryInput.current?.click()}><Columns2 size={16} /></ToolbarButton>
                 <ToolbarButton title="Insertar post de Instagram" active={instagramOpen} onClick={() => (instagramOpen ? closeInstagram() : setInstagramOpen(true))}><InstagramIcon /></ToolbarButton>
                 <ToolbarButton title="Separador" onClick={() => chain().setHorizontalRule().run()}><Minus size={16} /></ToolbarButton>
                 <Divider />
                 <ToolbarButton title="Deshacer" disabled={!editor.can().undo()} onClick={() => chain().undo().run()}><Undo2 size={16} /></ToolbarButton>
                 <ToolbarButton title="Rehacer" disabled={!editor.can().redo()} onClick={() => chain().redo().run()}><Redo2 size={16} /></ToolbarButton>
                 <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={uploadImage} />
+                <input ref={galleryInput} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={uploadGallery} />
             </div>
             {instagramOpen && (
                 // Sin <form>: el editor ya está dentro del formulario del artículo

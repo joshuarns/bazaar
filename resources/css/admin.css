@@ -36,3 +36,9 @@ body {
 .hb-instagram--editor { cursor: grab; }
 .hb-instagram--editor iframe, .hb-instagram--editor a { pointer-events: none; }
 .hb-instagram--editor.ProseMirror-selectednode { outline: 3px solid #1d1d1b; outline-offset: 4px; }
+
+/* Imágenes en paralelo en el editor */
+.hb-editor-content [data-gallery] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; align-items: start; padding: 6px; border: 1px dashed #d0d5dd; border-radius: 6px; }
+.hb-editor-content [data-gallery] figure { margin: 0; }
+.hb-editor-content [data-gallery] img { width: 100%; height: auto; }
+.hb-editor-content [data-gallery].ProseMirror-selectednode { outline: 3px solid #1d1d1b; outline-offset: 3px; }

@@ -6,6 +6,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../roles';
 import { Avatar, Button } from '../components/ui';
+import HarpersLogo from '../../shared/HarpersLogo';
 
 const NAV = [
     { section: null, items: [{ to: '/', label: 'Escritorio', icon: LayoutDashboard, end: true }] },
@@ -23,9 +24,9 @@ const NAV = [
 function Sidebar({ isAdmin, onNavigate }) {
     return (
         <div className="flex h-full flex-col">
-            <div className="flex h-14 items-center gap-2 px-5 border-b border-white/10">
-                <span className="font-serif text-lg tracking-[0.2em] text-white">BAZAAR</span>
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/40 mt-0.5">Panel</span>
+            <div className="flex h-14 items-center gap-2.5 px-5 border-b border-white/10">
+                <HarpersLogo className="h-8 w-auto text-white" title="Harper's Bazaar México — Panel" />
+                <span className="text-[10px] font-medium uppercase tracking-wider text-white/40 mt-1.5">Panel</span>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Secciones del panel">
                 {NAV.filter(g => isAdmin || !g.adminOnly).map((group, i) => (
