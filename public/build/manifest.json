@@ -21,8 +21,12 @@
       "_axios-jAO7JF5N.js"
     ]
   },
+  "_uploadVideo-DumA0c9M.js": {
+    "file": "assets/uploadVideo-DumA0c9M.js",
+    "name": "uploadVideo"
+  },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-DBUQ4fv5.js",
+    "file": "assets/main-DeNzC0GV.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
@@ -39,7 +43,7 @@
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-ByXnyXW5.js",
+    "file": "assets/ArticleForm-CR03a4ju.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
@@ -48,11 +52,12 @@
       "_preload-helper-D7Gfx5RI.js",
       "resources/js/admin/main.jsx",
       "_api-DigQMl2N.js",
-      "_articleVideo-DOiFW5yo.js"
+      "_articleVideo-DOiFW5yo.js",
+      "_uploadVideo-DumA0c9M.js"
     ]
   },
   "resources/js/frontend/banners/PlacementBar.jsx": {
-    "file": "assets/PlacementBar-BrJ33ufL.js",
+    "file": "assets/PlacementBar-C1yXeewS.js",
     "name": "PlacementBar",
     "src": "resources/js/frontend/banners/PlacementBar.jsx",
     "isDynamicEntry": true,
@@ -64,7 +69,7 @@
     ]
   },
   "resources/js/frontend/banners/PlacementMarker.jsx": {
-    "file": "assets/PlacementMarker-BPxE5Zj9.js",
+    "file": "assets/PlacementMarker-R-8B-HgC.js",
     "name": "PlacementMarker",
     "src": "resources/js/frontend/banners/PlacementMarker.jsx",
     "isDynamicEntry": true,
@@ -76,7 +81,7 @@
     ]
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-_FvhdGTj.js",
+    "file": "assets/main-oLpkQ0M5.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
@@ -95,7 +100,7 @@
     ]
   },
   "resources/js/frontend/videos/VideoMarker.jsx": {
-    "file": "assets/VideoMarker-BuDPTExA.js",
+    "file": "assets/VideoMarker-CwBF7QIK.js",
     "name": "VideoMarker",
     "src": "resources/js/frontend/videos/VideoMarker.jsx",
     "isDynamicEntry": true,
@@ -103,6 +108,7 @@
       "_axios-jAO7JF5N.js",
       "_preload-helper-D7Gfx5RI.js",
       "_api-DigQMl2N.js",
+      "_uploadVideo-DumA0c9M.js",
       "resources/js/frontend/main.jsx"
     ]
   }

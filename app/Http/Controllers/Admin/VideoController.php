@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Video;
-use App\Support\UploadLimit;
 use App\Support\VideoUrl;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -14,32 +13,32 @@ class VideoController extends Controller
 {
     public function index()
     {
-        return [
-            'videos'     => Video::orderBy('slot')->orderBy('order')->orderBy('id')->get(),
-            'max_upload' => UploadLimit::videoBytes(),
-        ];
+        return ['videos' => Video::orderBy('slot')->orderBy('order')->orderBy('id')->get()];
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
             ...$this->rules(),
-            'url'  => 'required_without:file|nullable|string|max:2048',
-            'file' => 'required_without:url|nullable|'.UploadLimit::videoRule(),
+            'url'    => 'required_without:upload|nullable|string|max:2048',
+            // Archivo ya subido por trozos (ver VideoUploadController)
+            'upload' => ['required_without:url', 'nullable', 'string', 'regex:~^videos/[A-Za-z0-9]{40}\.(mp4|webm)$~D', 'unique:videos,source'],
         ], [
-            'url.required_without'  => 'Pega el enlace del video o sube un archivo.',
-            'file.required_without' => 'Pega el enlace del video o sube un archivo.',
-            'file.mimetypes'        => 'El video debe ser MP4 o WebM.',
+            'url.required_without'    => 'Pega el enlace del video o sube un archivo.',
+            'upload.required_without' => 'Pega el enlace del video o sube un archivo.',
         ]);
 
-        if ($request->hasFile('file')) {
-            $source = ['provider' => 'file', 'source' => $request->file('file')->store('videos', 'public')];
+        if (! empty($data['upload'])) {
+            if (! Storage::disk('public')->exists($data['upload'])) {
+                throw ValidationException::withMessages(['upload' => 'No se encontró el video subido. Vuelve a subirlo.']);
+            }
+            $source = ['provider' => 'file', 'source' => $data['upload']];
         } else {
             $source = VideoUrl::parse($data['url'])
                 ?? throw ValidationException::withMessages(['url' => 'Ese enlace no es de un video de YouTube o Vimeo.']);
         }
 
-        unset($data['url'], $data['file'], $data['cover']);
+        unset($data['url'], $data['upload'], $data['cover']);
         if ($request->hasFile('cover')) {
             $data['cover'] = $request->file('cover')->store('videos', 'public');
         }

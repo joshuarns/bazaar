@@ -11,6 +11,7 @@ import { Instagram } from './instagramExtension';
 import { Figure } from './figureExtension';
 import { Gallery, MAX_GALLERY } from './galleryExtension';
 import { Video } from './videoExtension';
+import { megas, tooBig, uploadVideo, videoLimits } from '../../shared/uploadVideo';
 import { parseVideo } from '../../shared/articleVideo';
 import { parseInstagram } from '../../shared/instagram';
 
@@ -88,8 +89,6 @@ function FigurePanel({ editor, autoFocus, onAutoFocused }) {
     );
 }
 
-const megas = (bytes) => `${Math.floor(bytes / 1024 / 1024)} MB`;
-
 /** ¿El archivo es más alto que ancho? */
 const isVerticalFile = (file) => new Promise((resolve) => {
     const probe = document.createElement('video');
@@ -110,7 +109,11 @@ function VideoInsert({ editor, onClose }) {
     const fileInput = useRef(null);
     const uploading = progress !== null;
 
-    useEffect(() => { api.get('/admin/uploads/video').then(res => setLimit(res.data.max_upload)).catch(() => {}); }, []);
+    useEffect(() => { videoLimits(api).then(limits => setLimit(limits.max_upload)).catch(() => {}); }, []);
+
+    // Si se cierra la barra o la nota a mitad de subida, no se sigue
+    const closed = useRef(false);
+    useEffect(() => { closed.current = false; return () => { closed.current = true; }; }, []);
 
     const insert = () => {
         if (!parseVideo(url)) { setError('Ese enlace no es de un video de YouTube o Vimeo.'); return; }
@@ -122,26 +125,20 @@ function VideoInsert({ editor, onClose }) {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
-        if (limit && file.size > limit) {
-            setError(`Pesa ${Math.ceil(file.size / 1024 / 1024)} MB y el servidor admite hasta ${megas(limit)}. Súbelo a YouTube o Vimeo y pega el enlace.`);
-            return;
-        }
+        const problem = tooBig(file, limit);
+        if (problem) { setError(problem); return; }
         setError('');
         setProgress(0);
         try {
-            const data = new FormData();
-            data.append('file', file);
-            const [vertical, res] = await Promise.all([
+            const [vertical, video] = await Promise.all([
                 isVerticalFile(file),
-                api.post('/admin/uploads/video', data, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
-                    onUploadProgress: ev => ev.total && setProgress(Math.round((ev.loaded / ev.total) * 100)),
-                }),
+                uploadVideo(api, file, 'article', setProgress, () => closed.current),
             ]);
-            editor.chain().focus().setVideo(res.data.url, vertical).run();
+            if (closed.current || !video) return;
+            editor.chain().focus().setVideo(video.url, vertical).run();
             onClose();
         } catch (err) {
-            setError(err.response?.data?.errors?.file?.[0] || 'No se pudo subir el video. Inténtalo de nuevo.');
+            setError(Object.values(err.response?.data?.errors || {})[0]?.[0] || 'No se pudo subir el video. Inténtalo de nuevo.');
             setProgress(null);
         }
     };

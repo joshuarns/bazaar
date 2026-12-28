@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import adminApi from '../../admin/services/api';
+import { megas, tooBig, uploadVideo, videoLimits } from '../../shared/uploadVideo';
 import { slotLabel } from '../../shared/bannerSlots';
 import { usePlacement } from '../banners/banners';
 
@@ -97,8 +98,6 @@ export default function VideoMarker({ id, format, videos }) {
     );
 }
 
-const megas = (bytes) => `${Math.floor(bytes / 1024 / 1024)} MB`;
-
 function VideoDialog({ video, slot, onClose, onDone }) {
     const [origin, setOrigin] = useState('url'); // url | file
     const [url, setUrl] = useState('');
@@ -111,12 +110,13 @@ function VideoDialog({ video, slot, onClose, onDone }) {
     const [errors, setErrors] = useState({});
     const [progress, setProgress] = useState(null);
     const [saving, setSaving] = useState(false);
+    const uploaded = useRef(null); // { file, path }: si falla el resto, no se sube otra vez
     const fileInput = useRef(null);
     const coverInput = useRef(null);
     const dialogRef = useRef(null);
 
     useEffect(() => {
-        if (!video) adminApi.get('/admin/videos').then(res => setMaxUpload(res.data.max_upload)).catch(() => {});
+        if (!video) videoLimits(adminApi).then(limits => setMaxUpload(limits.max_upload)).catch(() => {});
     }, [video]);
 
     useEffect(() => { dialogRef.current?.querySelector('input:not([type=radio]):not([hidden])')?.focus(); }, []);
@@ -137,9 +137,8 @@ function VideoDialog({ video, slot, onClose, onDone }) {
         setFile(f);
         setErrors({});
         if (!f) return;
-        if (maxUpload && f.size > maxUpload) {
-            setErrors({ file: `Pesa ${Math.ceil(f.size / 1024 / 1024)} MB y el servidor admite hasta ${megas(maxUpload)}. Súbelo a YouTube o Vimeo y pega el enlace.` });
-        }
+        const error = tooBig(f, maxUpload);
+        if (error) setErrors({ file: error });
         const probe = document.createElement('video');
         const src = URL.createObjectURL(f);
         probe.onloadedmetadata = () => { setVertical(probe.videoHeight > probe.videoWidth); URL.revokeObjectURL(src); };
@@ -166,20 +165,28 @@ function VideoDialog({ video, slot, onClose, onDone }) {
         } else {
             data.append('slot', slot);
             if (origin === 'url') data.append('url', url.trim());
-            else data.append('file', file);
         }
 
         setErrors({});
         setSaving(true);
         try {
+            if (!video && origin === 'file') {
+                if (uploaded.current?.file !== file) {
+                    const { path } = await uploadVideo(adminApi, file, 'home', setProgress);
+                    uploaded.current = { file, path };
+                }
+                data.append('upload', uploaded.current.path);
+            }
             await adminApi.post(video ? `/admin/videos/${video.id}` : '/admin/videos', data, {
                 headers: { 'Content-Type': 'multipart/form-data' },
-                onUploadProgress: ev => file && ev.total && setProgress(Math.round((ev.loaded / ev.total) * 100)),
             });
             onDone();
         } catch (err) {
             const list = err.response?.data?.errors;
-            if (list) setErrors(Object.fromEntries(Object.entries(list).map(([k, v]) => [k, v[0]])));
+            if (list) {
+                if (list.upload) uploaded.current = null;
+                setErrors(Object.fromEntries(Object.entries(list).map(([k, v]) => [{ upload: 'file', size: 'file' }[k] || k, v[0]])));
+            }
             else if (err.response?.status === 413) setErrors({ general: 'Los archivos pesan demasiado para el servidor.' });
             else setErrors({ general: errorText(err) });
         } finally {

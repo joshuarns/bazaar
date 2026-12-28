@@ -9,6 +9,7 @@ use App\Support\VideoUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class VideoTest extends TestCase
@@ -59,20 +60,65 @@ class VideoTest extends TestCase
         $this->as('admin');
         $this->postJson('/api/admin/videos', ['url' => 'https://youtu.be/dQw4w9WgXcQ', 'slot' => 'article.end'])->assertJsonValidationErrors('slot');
         $this->postJson('/api/admin/videos', ['url' => 'https://example.com/v'])->assertJsonValidationErrors('url');
-        $this->postJson('/api/admin/videos', [])->assertJsonValidationErrors(['url', 'file']);
-        $this->post('/api/admin/videos', ['file' => UploadedFile::fake()->create('x.php', 1, 'text/x-php')], ['Accept' => 'application/json'])->assertJsonValidationErrors('file');
+        $this->postJson('/api/admin/videos', [])->assertJsonValidationErrors(['url', 'upload']);
+        foreach (['editor/x.mp4', '../.env', 'videos/'.str_repeat('a', 40).'.mp4'] as $path) {
+            $this->postJson('/api/admin/videos', ['upload' => $path])->assertJsonValidationErrors('upload');
+        }
         $this->assertSame(0, Video::count());
     }
 
-    public function test_uploaded_file_is_deleted_with_the_video(): void
+    /** Sube $bytes en trozos de $size y devuelve la última respuesta. */
+    private function upload(string $bytes, string $for, int $size = 1000)
+    {
+        $id = (string) Str::uuid();
+        foreach (str_split($bytes, $size) as $i => $chunk) {
+            $res = $this->chunk($id, $for, strlen($bytes), $i * $size, $chunk);
+        }
+
+        return $res;
+    }
+
+    private function chunk(string $id, string $for, int $total, int $offset, string $bytes)
+    {
+        return $this->post('/api/admin/uploads/video', [
+            'id' => $id, 'for' => $for, 'size' => $total, 'offset' => $offset,
+            'chunk' => UploadedFile::fake()->createWithContent('chunk', $bytes),
+        ], ['Accept' => 'application/json']);
+    }
+
+    private function mp4(int $size = 3500): string
+    {
+        return str_pad("\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom", $size, 'abcdefg');
+    }
+
+    public function test_chunks_are_joined_and_file_is_deleted_with_the_video(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $this->as('admin');
-        $id = $this->post('/api/admin/videos', ['file' => UploadedFile::fake()->create('v.mp4', 50, 'video/mp4')], ['Accept' => 'application/json'])->assertCreated()->json('id');
-        $path = Video::find($id)->source;
-        Storage::disk('public')->assertExists($path);
+        $path = $this->upload($this->mp4(), 'home')->assertCreated()->json('path');
+        $this->assertSame($this->mp4(), Storage::disk('public')->get($path));
+        $this->assertSame([], Storage::disk('local')->files('chunks'));
+
+        $id = $this->postJson('/api/admin/videos', ['upload' => $path])->assertCreated()->json('id');
+        $this->postJson('/api/admin/videos', ['upload' => $path])->assertJsonValidationErrors('upload');
         $this->deleteJson("/api/admin/videos/$id")->assertNoContent();
         Storage::disk('public')->assertMissing($path);
+    }
+
+    public function test_repeated_chunks_are_harmless_and_gaps_are_rejected(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+        $this->as('admin');
+        $id = (string) Str::uuid();
+        [$a, $b] = str_split($this->mp4(2000), 1000);
+        $this->chunk($id, 'home', 2000, 1000, $b)->assertJsonValidationErrors('file');
+        $this->chunk($id, 'home', 2000, 0, $a)->assertOk()->assertJson(['received' => 1000]);
+        $this->chunk($id, 'home', 2000, 0, $a)->assertOk()->assertJson(['received' => 1000]);
+        $path = $this->chunk($id, 'home', 2000, 1000, $b)->assertCreated()->json('path');
+        $this->assertSame($a.$b, Storage::disk('public')->get($path));
+        $this->chunk((string) Str::uuid(), 'home', 201 * 1024 * 1024, 0, 'x')->assertJsonValidationErrors('size');
     }
 
     public function test_only_admins_manage_videos(): void
@@ -98,8 +144,10 @@ class VideoTest extends TestCase
         Storage::fake('public');
         $this->postJson('/api/admin/uploads/video')->assertUnauthorized();
         $this->as('editor');
-        $url = $this->post('/api/admin/uploads/video', ['file' => UploadedFile::fake()->create('v.mp4', 50, 'video/mp4')], ['Accept' => 'application/json'])->assertCreated()->json('url');
+        Storage::fake('local');
+        $url = $this->upload($this->mp4(), 'article')->assertCreated()->json('url');
         $this->assertSame("<div data-video=\"$url\"></div>", ArticleHtml::clean("<div data-video=\"$url\"></div>"));
-        $this->post('/api/admin/uploads/video', ['file' => UploadedFile::fake()->create('x.svg', 1, 'image/svg+xml')], ['Accept' => 'application/json'])->assertJsonValidationErrors('file');
+        $this->upload('<?php echo 1;', 'article')->assertJsonValidationErrors('file');
+        $this->assertCount(1, Storage::disk('public')->allFiles());
     }
 }

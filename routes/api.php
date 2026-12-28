@@ -30,8 +30,8 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::get('/categories', [Admin\CategoryController::class, 'index']);
     Route::get('/tags', fn () => \App\Models\Tag::orderBy('name')->pluck('name'));
     Route::post('/uploads', [Admin\UploadController::class, 'store']);
-    Route::get('/uploads/video', [Admin\UploadController::class, 'videoLimit']);
-    Route::post('/uploads/video', [Admin\UploadController::class, 'storeVideo']);
+    Route::get('/uploads/video', [Admin\VideoUploadController::class, 'show']);
+    Route::post('/uploads/video', [Admin\VideoUploadController::class, 'store']);
     Route::put('/profile', [Admin\ProfileController::class, 'update']);
 
     // Solo administradores
