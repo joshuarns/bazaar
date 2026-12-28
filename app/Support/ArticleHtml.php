@@ -9,7 +9,7 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
  * Limpia el HTML del cuerpo de los artículos antes de guardarlo.
  *
  * Solo deja pasar lo que produce el editor del panel (párrafos, títulos, listas,
- * citas, enlaces, imágenes, alineación y posts de Instagram). Elimina scripts, estilos, iframes y atributos de
+ * citas, enlaces, imágenes, alineación, videos y posts de Instagram). Elimina scripts, estilos, iframes y atributos de
  * eventos (onclick, onerror…), así el sitio público puede mostrarlo sin riesgo.
  */
 class ArticleHtml
@@ -24,8 +24,8 @@ class ArticleHtml
         'img' => ['src', 'alt', 'title'],
         // Imágenes del cuerpo: <figure><img><figcaption>pie <small>crédito</small></figcaption></figure>
         'figure' => [], 'figcaption' => [], 'small' => [],
-        // Posts de Instagram y bloques de imágenes en paralelo
-        'div' => ['data-instagram', 'data-gallery'],
+        // Posts de Instagram, imágenes en paralelo y videos
+        'div' => ['data-instagram', 'data-gallery', 'data-video', 'data-vertical'],
     ];
 
     private static ?HtmlSanitizer $sanitizer = null;
@@ -38,8 +38,8 @@ class ArticleHtml
 
         $clean = self::sanitizer()->sanitize($html);
 
-        // El único div válido es el de Instagram: los que se quedan sin enlace sobran
-        $clean = preg_replace('#<div>\s*</div>#', '', $clean);
+        // Los divs de Instagram o de video que se quedan sin enlace sobran
+        $clean = preg_replace('#<div(?: data-vertical="1")?>\s*</div>#', '', $clean);
 
         // Imágenes subidas al propio sitio: dirección relativa, válida en cualquier dominio
         $appUrl = rtrim((string) config('app.url'), '/');
@@ -71,6 +71,8 @@ class ArticleHtml
             ->withAttributeSanitizer(new InstagramAttributeSanitizer())
             // data-gallery solo admite el número de columnas (ver GalleryAttributeSanitizer)
             ->withAttributeSanitizer(new GalleryAttributeSanitizer())
+            // data-video solo admite YouTube, Vimeo o archivos propios (ver VideoAttributeSanitizer)
+            ->withAttributeSanitizer(new VideoAttributeSanitizer())
             ->withMaxInputLength(500_000);
 
         foreach (self::ELEMENTS as $element => $attributes) {

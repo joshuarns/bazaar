@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./video.css";
 
 
 body {
@@ -42,3 +43,8 @@ body {
 .hb-editor-content [data-gallery] figure { margin: 0; }
 .hb-editor-content [data-gallery] img { width: 100%; height: auto; }
 .hb-editor-content [data-gallery].ProseMirror-selectednode { outline: 3px solid #1d1d1b; outline-offset: 3px; }
+
+/* Videos en el editor: se seleccionan, arrastran y borran como un bloque */
+.hb-article-video--editor { cursor: grab; }
+.hb-article-video--editor .hb-video-frame { pointer-events: none; }
+.hb-article-video--editor.ProseMirror-selectednode { outline: 3px solid #1d1d1b; outline-offset: 4px; }

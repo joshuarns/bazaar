@@ -4,7 +4,8 @@ import { PlacementContext, clearPlacement, readPlacement } from './banners';
 const PlacementBar = lazy(() => import('./PlacementBar'));
 
 /**
- * Modo colocación de banners. Lo abre el panel con /?colocar=1 y sigue activo
+ * Modo colocación de banners (/?colocar=1) o de videos (/?colocar=videos). Lo
+ * abre el panel y sigue activo
  * mientras se navega por el sitio en esa pestaña. Solo marca los huecos cuando
  * la barra confirma que hay un administrador con sesión.
  */
@@ -25,6 +26,7 @@ export default function PlacementProvider({ children }) {
 
     const value = useMemo(() => ({
         active: Boolean(state && user?.role === 'admin'),
+        kind: state?.kind || 'banner',
         moving: state?.moving || null,
         user, version, bump, setMoving, exit,
     }), [state, user, version, bump, setMoving, exit]);

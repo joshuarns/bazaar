@@ -19,6 +19,7 @@ Route::get('/home', HomeController::class);
 Route::get('/articles/{category}/{slug}', [ArticleController::class, 'show']);
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
 Route::get('/banners', \App\Http\Controllers\Api\BannerController::class)->middleware('throttle:120,1');
+Route::get('/videos', \App\Http\Controllers\Api\VideoController::class)->middleware('throttle:120,1');
 
 // --- Admin API (requires auth) ---
 Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
@@ -29,12 +30,15 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::get('/categories', [Admin\CategoryController::class, 'index']);
     Route::get('/tags', fn () => \App\Models\Tag::orderBy('name')->pluck('name'));
     Route::post('/uploads', [Admin\UploadController::class, 'store']);
+    Route::get('/uploads/video', [Admin\UploadController::class, 'videoLimit']);
+    Route::post('/uploads/video', [Admin\UploadController::class, 'storeVideo']);
     Route::put('/profile', [Admin\ProfileController::class, 'update']);
 
     // Solo administradores
     Route::middleware('can:admin')->group(function () {
         Route::apiResource('/users', Admin\UserController::class);
         Route::apiResource('/banners', Admin\BannerController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::apiResource('/videos', Admin\VideoController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::apiResource('/categories', Admin\CategoryController::class)->only(['store', 'update', 'destroy']);
     });
 });

@@ -2,26 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, Image as ImageIcon, MapPin, Move, Plus, Trash2 } from 'lucide-react';
 import api from '../services/api';
 import { scopeLabel, slotFormat, slotLabel } from '../../shared/bannerSlots';
+import Switch from '../components/Switch';
 import { Button, EmptyState, IconButton, PageHeader, Skeleton, useUI } from '../components/ui';
 
 /** El modo colocación se abre en el sitio público (misma sesión). */
 const PLACE_URL = '/?colocar=1';
 const placeUrl = (banner) => (banner ? `${PLACE_URL}&banner=${banner.id}` : PLACE_URL);
-
-function Switch({ checked, onChange, label }) {
-    return (
-        <button
-            type="button"
-            role="switch"
-            aria-checked={checked}
-            aria-label={label}
-            onClick={() => onChange(!checked)}
-            className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors ${checked ? 'bg-emerald-500' : 'bg-gray-300'}`}
-        >
-            <span className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-4' : ''}`} />
-        </button>
-    );
-}
 
 export default function Banners() {
     const [banners, setBanners] = useState(null);

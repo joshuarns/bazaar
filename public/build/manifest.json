@@ -6,13 +6,13 @@
       "_axios-jAO7JF5N.js"
     ]
   },
+  "_articleVideo-DOiFW5yo.js": {
+    "file": "assets/articleVideo-DOiFW5yo.js",
+    "name": "articleVideo"
+  },
   "_axios-jAO7JF5N.js": {
     "file": "assets/axios-jAO7JF5N.js",
     "name": "axios"
-  },
-  "_instagram--Blcq1QI.js": {
-    "file": "assets/instagram--Blcq1QI.js",
-    "name": "instagram"
   },
   "_preload-helper-D7Gfx5RI.js": {
     "file": "assets/preload-helper-D7Gfx5RI.js",
@@ -22,7 +22,7 @@
     ]
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-BvNXOBAb.js",
+    "file": "assets/main-DBUQ4fv5.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
@@ -35,11 +35,11 @@
       "resources/js/admin/pages/ArticleForm.jsx"
     ],
     "css": [
-      "assets/main-mwvsaeFR.css"
+      "assets/main-Bl_O0E6T.css"
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-CVu2R8FF.js",
+    "file": "assets/ArticleForm-ByXnyXW5.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
@@ -48,22 +48,23 @@
       "_preload-helper-D7Gfx5RI.js",
       "resources/js/admin/main.jsx",
       "_api-DigQMl2N.js",
-      "_instagram--Blcq1QI.js"
+      "_articleVideo-DOiFW5yo.js"
     ]
   },
   "resources/js/frontend/banners/PlacementBar.jsx": {
-    "file": "assets/PlacementBar-BB54Eo6i.js",
+    "file": "assets/PlacementBar-BrJ33ufL.js",
     "name": "PlacementBar",
     "src": "resources/js/frontend/banners/PlacementBar.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
+      "_preload-helper-D7Gfx5RI.js",
       "_api-DigQMl2N.js",
       "resources/js/frontend/main.jsx"
     ]
   },
   "resources/js/frontend/banners/PlacementMarker.jsx": {
-    "file": "assets/PlacementMarker-CJhHie5z.js",
+    "file": "assets/PlacementMarker-BPxE5Zj9.js",
     "name": "PlacementMarker",
     "src": "resources/js/frontend/banners/PlacementMarker.jsx",
     "isDynamicEntry": true,
@@ -75,21 +76,34 @@
     ]
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-OBB8acLU.js",
+    "file": "assets/main-_FvhdGTj.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
       "_preload-helper-D7Gfx5RI.js",
-      "_instagram--Blcq1QI.js"
+      "_articleVideo-DOiFW5yo.js"
     ],
     "dynamicImports": [
       "resources/js/frontend/banners/PlacementMarker.jsx",
-      "resources/js/frontend/banners/PlacementBar.jsx"
+      "resources/js/frontend/banners/PlacementBar.jsx",
+      "resources/js/frontend/videos/VideoMarker.jsx"
     ],
     "css": [
-      "assets/main-DR7wU1AA.css"
+      "assets/main-ZXvlaoIW.css"
+    ]
+  },
+  "resources/js/frontend/videos/VideoMarker.jsx": {
+    "file": "assets/VideoMarker-BuDPTExA.js",
+    "name": "VideoMarker",
+    "src": "resources/js/frontend/videos/VideoMarker.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_axios-jAO7JF5N.js",
+      "_preload-helper-D7Gfx5RI.js",
+      "_api-DigQMl2N.js",
+      "resources/js/frontend/main.jsx"
     ]
   }
 }

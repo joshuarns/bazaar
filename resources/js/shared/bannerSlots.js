@@ -1,5 +1,5 @@
 /**
- * Huecos para banners en el sitio. El id dice la página (home, category,
+ * Huecos para banners en el sitio (los de la portada sirven también para videos). El id dice la página (home, category,
  * article) y el sitio; el servidor valida los mismos ids (Banner::SLOT_PATTERN).
  * Los que contienen "aside" son verticales (columna lateral, solo escritorio).
  */

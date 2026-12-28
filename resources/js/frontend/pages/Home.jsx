@@ -6,17 +6,23 @@ import Dossier from '../components/Dossier';
 import MostRead from '../components/MostRead';
 import { KiosquePush, NewsletterPush } from '../components/AsidePushes';
 import { BannerPage, BannerSlot } from '../banners/banners';
+import { VideoPage, VideoSlot } from '../videos/videos';
 import api from '../services/api';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 
-// Columna derecha de cada sección, en orden: null = hueco para un banner vertical.
+/** Hueco del home: primero sus videos y después su banner. */
+const Slot = ({ id }) => <><VideoSlot id={id} /><BannerSlot id={id} /></>;
+/** En la columna lateral van juntos, para que se fijen a la vez al bajar. */
+const AsideSlot = ({ id }) => <div className="hb-aside-slot"><Slot id={id} /></div>;
+
+// Columna derecha de cada sección, en orden: null = hueco para videos o un banner vertical.
 const SECTION_ASIDES = [<NewsletterPush />, null, <KiosquePush />, null];
 const MAX_SECTION_SLOTS = 9;
 
 function sectionAside(i) {
     const push = SECTION_ASIDES[i % SECTION_ASIDES.length];
     if (push || i >= MAX_SECTION_SLOTS) return push;
-    return <BannerSlot id={`home.section-aside.${i + 1}`} />;
+    return <AsideSlot id={`home.section-aside.${i + 1}`} />;
 }
 
 export default function Home() {
@@ -39,10 +45,11 @@ export default function Home() {
 
     return (
         <BannerPage type="home">
+        <VideoPage>
         <div className="hb-home">
-            <ArticleSection articles={une} badge="Destacado" aside={<BannerSlot id="home.aside" />} />
+            <ArticleSection articles={une} badge="Destacado" aside={<AsideSlot id="home.aside" />} />
 
-            <BannerSlot id="home.top" />
+            <Slot id="home.top" />
 
             <MagazinePush meta={data.magazine} />
 
@@ -50,7 +57,7 @@ export default function Home() {
 
             <MostRead articles={data.most_read} />
 
-            <BannerSlot id="home.middle" />
+            <Slot id="home.middle" />
 
             {(data.sections || []).map((section, i) => (
                 <React.Fragment key={section.slug}>
@@ -60,10 +67,11 @@ export default function Home() {
                         articles={section.articles}
                         aside={sectionAside(i)}
                     />
-                    {i < MAX_SECTION_SLOTS && <BannerSlot id={`home.after-section.${i + 1}`} />}
+                    {i < MAX_SECTION_SLOTS && <Slot id={`home.after-section.${i + 1}`} />}
                 </React.Fragment>
             ))}
         </div>
+        </VideoPage>
         </BannerPage>
     );
 }

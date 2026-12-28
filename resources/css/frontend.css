@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./chrome.css";
 @import "./pages.css";
+@import "./video.css";
 
 :root {
     --bg: #f9f7f5;
@@ -164,6 +165,23 @@ body {
 .hb-banner--vertical a { width: 100%; }
 .hb-inline-slot:empty { display: none; }
 
+/* ───────────── Videos ───────────── */
+.hb-aside-slot { display: flex; flex-direction: column; gap: 32px; }
+.hb-videos { display: grid; gap: 32px; align-items: start; }
+.hb-videos--horizontal[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hb-videos--horizontal[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hb-videos--vertical { width: 300px; }
+.hb-video { margin: 0; min-width: 0; width: 100%; justify-self: center; }
+.hb-videos--horizontal .hb-video--vertical { max-width: 360px; }
+.hb-video figcaption { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.hb-video-title { font-family: var(--serif-display); font-weight: 400; font-size: 20px; line-height: 1.4; }
+.hb-videos--horizontal[data-count="1"] .hb-video:not(.hb-video--vertical) .hb-video-title { font-size: 28px; }
+.hb-video-text { font-size: 16px; line-height: 1.6; }
+@media (max-width: 700px) {
+    .hb-videos--horizontal[data-count] { grid-template-columns: minmax(0, 1fr); }
+    .hb-videos--horizontal[data-count="1"] .hb-video:not(.hb-video--vertical) .hb-video-title { font-size: 20px; }
+}
+
 /* Modo colocación (lo abre el panel) */
 .hb-placing { padding-bottom: 72px; }
 .hb-place {
@@ -179,6 +197,11 @@ body {
 .hb-place-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .hb-place-list li { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid #e4e7ec; border-radius: 6px; padding: 6px; }
 .hb-place-list img { width: 64px; height: 40px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
+/* Los videos llevan más botones: van en su propia línea */
+.hb-place-list li.hb-place-video { flex-wrap: wrap; }
+.hb-place-video .hb-place-info { flex: 1 1 140px; }
+.hb-place-thumb { width: 64px; height: 40px; display: flex; align-items: center; justify-content: center; background: #1d1d1b; color: #fff; border-radius: 3px; flex-shrink: 0; }
+.hb-place-tools { display: flex; flex-wrap: wrap; gap: 4px; }
 .hb-place-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .hb-place-info strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hb-place-info small, .hb-place-note { color: #667085; font-size: 12px; margin: 0; }
@@ -212,7 +235,7 @@ body {
 .hb-dialog-where { margin: -12px 0 0; color: #667085; font-size: 13px; }
 .hb-dialog-field { display: flex; flex-direction: column; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .hb-dialog-label { font-weight: 600; font-size: 13px; padding: 0; }
-.hb-dialog-field input[type=url], .hb-dialog-field input:not([type]) { border: 1px solid #d0d5dd; border-radius: 6px; padding: 8px 10px; font: inherit; }
+.hb-dialog-field input[type=url], .hb-dialog-field input:not([type]), .hb-dialog-field textarea { border: 1px solid #d0d5dd; border-radius: 6px; padding: 8px 10px; font: inherit; }
 .hb-dialog-field small { color: #667085; font-size: 12px; }
 .hb-dialog-file { align-self: flex-start; }
 .hb-dialog-preview { display: block; max-width: 100%; max-height: 180px; object-fit: contain; border: 1px solid #e4e7ec; border-radius: 6px; background: #f2f4f7; }

@@ -4,12 +4,14 @@ import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import {
     Bold, Italic, Underline, Strikethrough, Heading2, Heading3, Quote,
-    List, ListOrdered, Link, Unlink, ImagePlus, Columns2, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight, Trash2, X,
+    List, ListOrdered, Link, Unlink, ImagePlus, Columns2, Minus, Undo2, Redo2, AlignLeft, AlignCenter, AlignRight, Trash2, X, Video as VideoIcon,
 } from 'lucide-react';
 import api from '../services/api';
 import { Instagram } from './instagramExtension';
 import { Figure } from './figureExtension';
 import { Gallery, MAX_GALLERY } from './galleryExtension';
+import { Video } from './videoExtension';
+import { parseVideo } from '../../shared/articleVideo';
 import { parseInstagram } from '../../shared/instagram';
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
@@ -86,6 +88,119 @@ function FigurePanel({ editor, autoFocus, onAutoFocused }) {
     );
 }
 
+const megas = (bytes) => `${Math.floor(bytes / 1024 / 1024)} MB`;
+
+/** ¿El archivo es más alto que ancho? */
+const isVerticalFile = (file) => new Promise((resolve) => {
+    const probe = document.createElement('video');
+    const src = URL.createObjectURL(file);
+    const done = (value) => { URL.revokeObjectURL(src); resolve(value); };
+    probe.onloadedmetadata = () => done(probe.videoHeight > probe.videoWidth);
+    probe.onerror = () => done(false);
+    probe.preload = 'metadata';
+    probe.src = src;
+});
+
+/** Barra para insertar un video: enlace de YouTube o Vimeo, o archivo. */
+function VideoInsert({ editor, onClose }) {
+    const [url, setUrl] = useState('');
+    const [error, setError] = useState('');
+    const [progress, setProgress] = useState(null);
+    const [limit, setLimit] = useState(null);
+    const fileInput = useRef(null);
+    const uploading = progress !== null;
+
+    useEffect(() => { api.get('/admin/uploads/video').then(res => setLimit(res.data.max_upload)).catch(() => {}); }, []);
+
+    const insert = () => {
+        if (!parseVideo(url)) { setError('Ese enlace no es de un video de YouTube o Vimeo.'); return; }
+        editor.chain().focus().setVideo(url).run();
+        onClose();
+    };
+
+    const upload = async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        if (limit && file.size > limit) {
+            setError(`Pesa ${Math.ceil(file.size / 1024 / 1024)} MB y el servidor admite hasta ${megas(limit)}. Súbelo a YouTube o Vimeo y pega el enlace.`);
+            return;
+        }
+        setError('');
+        setProgress(0);
+        try {
+            const data = new FormData();
+            data.append('file', file);
+            const [vertical, res] = await Promise.all([
+                isVerticalFile(file),
+                api.post('/admin/uploads/video', data, {
+                    headers: { 'Content-Type': 'multipart/form-data' },
+                    onUploadProgress: ev => ev.total && setProgress(Math.round((ev.loaded / ev.total) * 100)),
+                }),
+            ]);
+            editor.chain().focus().setVideo(res.data.url, vertical).run();
+            onClose();
+        } catch (err) {
+            setError(err.response?.data?.errors?.file?.[0] || 'No se pudo subir el video. Inténtalo de nuevo.');
+            setProgress(null);
+        }
+    };
+
+    return (
+        <div className="px-3 py-2.5 border-b border-gray-200 bg-white">
+            <div className="flex flex-wrap gap-2">
+                <input
+                    autoFocus
+                    value={url}
+                    disabled={uploading}
+                    onChange={e => { setUrl(e.target.value); setError(''); }}
+                    onKeyDown={e => {
+                        if (e.key === 'Enter') { e.preventDefault(); insert(); }
+                        if (e.key === 'Escape') onClose();
+                    }}
+                    placeholder="Pega el enlace de YouTube o Vimeo"
+                    aria-label="Enlace del video"
+                    className="flex-1 min-w-[220px] border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-[#1d1d1b]"
+                />
+                <button type="button" disabled={uploading} onClick={insert} className="px-3 py-1.5 rounded-lg text-sm bg-[#1d1d1b] text-white hover:bg-[#333] disabled:opacity-50">Insertar</button>
+                <button type="button" disabled={uploading} onClick={() => fileInput.current?.click()} className="px-3 py-1.5 rounded-lg text-sm border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-50">{uploading ? `Subiendo ${progress}%` : 'Subir archivo'}</button>
+                <button type="button" disabled={uploading} onClick={onClose} className="px-3 py-1.5 rounded-lg text-sm text-gray-600 hover:bg-gray-100 disabled:opacity-50">Cancelar</button>
+                <input ref={fileInput} type="file" accept="video/mp4,video/webm" className="hidden" onChange={upload} />
+            </div>
+            {error
+                ? <p role="alert" className="mt-1.5 text-xs text-red-600">{error}</p>
+                : <p className="mt-1.5 text-xs text-gray-500">Archivos MP4 o WebM{limit ? ` de hasta ${megas(limit)}` : ''}. Para videos largos usa YouTube o Vimeo.</p>}
+        </div>
+    );
+}
+
+/** Opciones del video seleccionado en el editor. */
+function VideoPanel({ editor }) {
+    const { vertical } = editor.getAttributes('video');
+    const shape = (value, label) => (
+        <button
+            type="button"
+            aria-pressed={vertical === value}
+            onMouseDown={e => e.preventDefault()}
+            onClick={() => {
+                const { from } = editor.state.selection;
+                editor.chain().updateAttributes('video', { vertical: value }).setNodeSelection(from).run();
+            }}
+            className={`px-2.5 py-1 rounded-md text-xs font-medium ${vertical === value ? 'bg-[#1d1d1b] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+        >
+            {label}
+        </button>
+    );
+    return (
+        <div className="flex items-center gap-1 px-3 py-2 border-b border-gray-200 bg-white" role="group" aria-label="Opciones del video">
+            <span className="text-xs text-gray-500 mr-1">Forma del video</span>
+            {shape(false, 'Horizontal')}
+            {shape(true, 'Vertical')}
+            <button type="button" title="Quitar video" aria-label="Quitar video" onClick={() => editor.chain().focus().deleteSelection().run()} className="ml-auto p-1.5 rounded text-red-600 hover:bg-red-50"><Trash2 size={16} /></button>
+        </div>
+    );
+}
+
 /**
  * Editor visual del cuerpo de los artículos. Devuelve HTML por `onChange`;
  * el servidor lo limpia antes de guardarlo.
@@ -98,6 +213,7 @@ export default function RichTextEditor({ value, onChange }) {
     const [instagramOpen, setInstagramOpen] = useState(false);
     const [instagramUrl, setInstagramUrl] = useState('');
     const [instagramError, setInstagramError] = useState('');
+    const [videoOpen, setVideoOpen] = useState(false);
     const [focusFigure, setFocusFigure] = useState(false);
 
     const editor = useEditor({
@@ -111,6 +227,7 @@ export default function RichTextEditor({ value, onChange }) {
             Figure,
             Gallery,
             Instagram,
+            Video,
             // Alineación de párrafos y subtítulos (se guarda como style="text-align: …")
             TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right'] }),
         ],
@@ -234,7 +351,8 @@ export default function RichTextEditor({ value, onChange }) {
                 <ToolbarButton title="Quitar enlace" disabled={!editor.isActive('link')} onClick={() => chain().unsetLink().run()}><Unlink size={16} /></ToolbarButton>
                 <ToolbarButton title={uploading ? 'Subiendo imagen…' : 'Insertar imagen'} disabled={uploading} onClick={() => fileInput.current?.click()}><ImagePlus size={16} /></ToolbarButton>
                 <ToolbarButton title={uploading ? 'Subiendo imágenes…' : `Imágenes en paralelo (2 o ${MAX_GALLERY})`} disabled={uploading} onClick={() => galleryInput.current?.click()}><Columns2 size={16} /></ToolbarButton>
-                <ToolbarButton title="Insertar post de Instagram" active={instagramOpen} onClick={() => (instagramOpen ? closeInstagram() : setInstagramOpen(true))}><InstagramIcon /></ToolbarButton>
+                <ToolbarButton title="Insertar post de Instagram" active={instagramOpen} onClick={() => { setVideoOpen(false); if (instagramOpen) closeInstagram(); else setInstagramOpen(true); }}><InstagramIcon /></ToolbarButton>
+                <ToolbarButton title="Insertar video" active={videoOpen} onClick={() => { closeInstagram(); setVideoOpen(open => !open); }}><VideoIcon size={16} /></ToolbarButton>
                 <ToolbarButton title="Separador" onClick={() => chain().setHorizontalRule().run()}><Minus size={16} /></ToolbarButton>
                 <Divider />
                 <ToolbarButton title="Deshacer" disabled={!editor.can().undo()} onClick={() => chain().undo().run()}><Undo2 size={16} /></ToolbarButton>
@@ -264,6 +382,8 @@ export default function RichTextEditor({ value, onChange }) {
                     {instagramError && <p role="alert" className="mt-1.5 text-xs text-red-600">{instagramError}</p>}
                 </div>
             )}
+            {videoOpen && <VideoInsert editor={editor} onClose={() => setVideoOpen(false)} />}
+            {editor.isActive('video') && <VideoPanel editor={editor} />}
             {figureSelected && <FigurePanel editor={editor} autoFocus={focusFigure} onAutoFocused={() => setFocusFigure(false)} />}
             {uploadError && <div className="px-4 py-2 text-sm text-red-600 bg-red-50">{uploadError}</div>}
             </div>

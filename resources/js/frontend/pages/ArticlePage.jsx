@@ -7,6 +7,7 @@ import { ArticleImage, VerticalCard } from '../components/ArticleCard';
 import { BannerPage, BannerSlot } from '../banners/banners';
 import { SmallChevron } from '../components/Icons';
 import { mountInstagram } from '../../shared/instagram';
+import { mountVideo } from '../../shared/articleVideo';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import NotFound from './NotFound';
 
@@ -36,7 +37,7 @@ export function ArticleSkeleton() {
 const INLINE_SLOTS = [{ id: 'article.inline.1', after: 3 }, { id: 'article.inline.2', after: 8 }];
 
 /**
- * Cuerpo del artículo; los posts de Instagram se montan sobre sus marcadores
+ * Cuerpo del artículo; los videos y posts de Instagram se montan sobre sus marcadores
  * y los banners entre párrafos se pintan en huecos insertados en el texto.
  */
 const ArticleBody = React.memo(function ArticleBody({ html }) {
@@ -48,6 +49,10 @@ const ArticleBody = React.memo(function ArticleBody({ html }) {
         const unmounts = [...body.querySelectorAll('[data-instagram]')].map(el => {
             el.classList.add('hb-instagram');
             return mountInstagram(el, el.dataset.instagram);
+        });
+        body.querySelectorAll('[data-video]').forEach(el => {
+            el.classList.add('hb-article-video');
+            unmounts.push(mountVideo(el, el.dataset.video, el.dataset.vertical === '1'));
         });
 
         const paragraphs = [...body.children].filter(el => el.tagName === 'P');

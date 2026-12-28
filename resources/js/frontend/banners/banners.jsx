@@ -4,7 +4,7 @@ import { slotFormat } from '../../shared/bannerSlots';
 
 const PlacementMarker = lazy(() => import('./PlacementMarker'));
 
-/* ── Modo colocación (se activa con ?colocar=1 desde el panel) ─────────── */
+/* ── Modo colocación (el panel lo abre con ?colocar=1, o ?colocar=videos) ─ */
 
 const STORAGE_KEY = 'hb-colocar';
 export const PlacementContext = createContext({ active: false });
@@ -12,10 +12,12 @@ export const PlacementContext = createContext({ active: false });
 export function readPlacement() {
     const params = new URLSearchParams(window.location.search);
     if (params.has('colocar')) {
-        const state = { moving: params.get('banner') ? Number(params.get('banner')) : null };
+        const kind = params.get('colocar') === 'videos' ? 'video' : 'banner';
+        const state = { kind, moving: Number(params.get(kind)) || null };
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         params.delete('colocar');
         params.delete('banner');
+        params.delete('video');
         const qs = params.toString();
         window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : ''));
         return state;
@@ -93,7 +95,7 @@ export function BannerSlot({ id, fallback = null }) {
 
     if (!page) return fallback;
 
-    if (placement.active) {
+    if (placement.active && placement.kind === 'banner') {
         return (
             <Suspense fallback={<div className={`hb-place hb-place--${format}`} />}>
                 <PlacementMarker id={id} format={format} banners={here} page={page} />

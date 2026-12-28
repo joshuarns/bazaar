@@ -7,6 +7,7 @@ import Articles from './pages/Articles';
 // El editor (TipTap) es la parte más pesada: se carga solo al abrir un artículo
 const ArticleForm = lazy(() => import('./pages/ArticleForm'));
 import Banners from './pages/Banners';
+import Videos from './pages/Videos';
 import Categories from './pages/Categories';
 import Users from './pages/Users';
 import UserForm from './pages/UserForm';
@@ -46,6 +47,7 @@ export default function App() {
                 <Route path="articles/:id/edit" element={<Suspense fallback={<EditorLoading />}><ArticleForm key="edit" /></Suspense>} />
                 <Route path="profile" element={<Profile />} />
                 <Route path="banners" element={<AdminOnly><Banners /></AdminOnly>} />
+                <Route path="videos" element={<AdminOnly><Videos /></AdminOnly>} />
                 <Route path="categories" element={<AdminOnly><Categories /></AdminOnly>} />
                 <Route path="users" element={<AdminOnly><Users /></AdminOnly>} />
                 <Route path="users/new" element={<AdminOnly><UserForm key="new" /></AdminOnly>} />
