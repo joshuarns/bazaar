@@ -7,7 +7,9 @@ import { ArticleImage, VerticalCard } from '../components/ArticleCard';
 import { BannerPage, BannerSlot } from '../banners/banners';
 import { SmallChevron } from '../components/Icons';
 import { mountInstagram } from '../../shared/instagram';
-import { mountVideo } from '../../shared/articleVideo';
+import { mountVideo, parseVideo } from '../../shared/articleVideo';
+import { useAllowed } from '../cookies/consent';
+import EmbedBlocked from '../cookies/EmbedBlocked';
 import useDocumentMeta from '../hooks/useDocumentMeta';
 import NotFound from './NotFound';
 
@@ -43,18 +45,36 @@ const INLINE_SLOTS = [{ id: 'article.inline.1', after: 3 }, { id: 'article.inlin
 const ArticleBody = React.memo(function ArticleBody({ html }) {
     const ref = useRef(null);
     const [anchors, setAnchors] = useState([]);
+    const [blocked, setBlocked] = useState([]);
+    const allowed = useAllowed('embeds');
+
+    // Videos e Instagram: sin permiso de cookies se pinta un aviso en su sitio
+    useEffect(() => {
+        const pending = [];
+        const unmounts = [...ref.current.querySelectorAll('[data-instagram], [data-video]')].map((el, i) => {
+            const isInstagram = el.hasAttribute('data-instagram');
+            const vertical = el.dataset.vertical === '1';
+            const video = isInstagram ? null : parseVideo(el.dataset.video);
+            el.classList.add(isInstagram ? 'hb-instagram' : 'hb-article-video');
+
+            if (allowed || video?.file) {
+                return isInstagram ? mountInstagram(el, el.dataset.instagram) : mountVideo(el, el.dataset.video, vertical);
+            }
+            if (!isInstagram && !video) return () => {};
+
+            el.classList.toggle('hb-video--vertical', vertical);
+            const host = document.createElement('div');
+            host.className = isInstagram ? 'hb-embed-host' : 'hb-video-frame';
+            el.replaceChildren(host);
+            pending.push({ id: `embed-${i}`, host, provider: isInstagram ? 'Instagram' : video.cover ? 'YouTube' : 'Vimeo' });
+            return () => host.remove();
+        });
+        setBlocked(pending);
+        return () => unmounts.forEach(fn => fn());
+    }, [html, allowed]);
 
     useEffect(() => {
         const body = ref.current;
-        const unmounts = [...body.querySelectorAll('[data-instagram]')].map(el => {
-            el.classList.add('hb-instagram');
-            return mountInstagram(el, el.dataset.instagram);
-        });
-        body.querySelectorAll('[data-video]').forEach(el => {
-            el.classList.add('hb-article-video');
-            unmounts.push(mountVideo(el, el.dataset.video, el.dataset.vertical === '1'));
-        });
-
         const paragraphs = [...body.children].filter(el => el.tagName === 'P');
         const created = INLINE_SLOTS.flatMap(({ id, after }) => {
             const p = paragraphs[after - 1];
@@ -67,7 +87,6 @@ const ArticleBody = React.memo(function ArticleBody({ html }) {
         setAnchors(created);
 
         return () => {
-            unmounts.forEach(fn => fn());
             created.forEach(({ el }) => el.remove());
         };
     }, [html]);
@@ -75,6 +94,7 @@ const ArticleBody = React.memo(function ArticleBody({ html }) {
     return (
         <>
             <div ref={ref} className="hb-article-body" dangerouslySetInnerHTML={{ __html: html }} />
+            {blocked.map(({ id, host, provider }) => createPortal(<EmbedBlocked provider={provider} />, host, id))}
             {anchors.map(({ id, el }) => createPortal(<BannerSlot id={id} />, el, id))}
         </>
     );

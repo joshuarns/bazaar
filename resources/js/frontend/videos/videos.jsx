@@ -2,6 +2,8 @@ import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, u
 import api from '../services/api';
 import { slotFormat } from '../../shared/bannerSlots';
 import { usePlacement } from '../banners/banners';
+import { useAllowed } from '../cookies/consent';
+import EmbedBlocked from '../cookies/EmbedBlocked';
 
 const VideoMarker = lazy(() => import('./VideoMarker'));
 
@@ -33,14 +35,18 @@ function Cover({ video }) {
 /**
  * Reproductor. Con portada, el marco de YouTube o Vimeo no se carga hasta
  * pulsar: la página abre más rápido y no se pide nada al reproductor antes.
+ * Sin permiso de cookies para contenido de terceros no se carga nada de ellos.
  */
 function Player({ video }) {
     const [playing, setPlaying] = useState(false);
+    const allowed = useAllowed('embeds');
     const name = video.title || 'Video';
 
     if (video.provider === 'file') {
         return <video src={video.file_url} poster={video.cover_url || undefined} controls playsInline preload="metadata" aria-label={name} />;
     }
+
+    if (!allowed) return <EmbedBlocked provider={video.provider === 'vimeo' ? 'Vimeo' : 'YouTube'} />;
 
     if (video.cover_url && !playing) {
         return (

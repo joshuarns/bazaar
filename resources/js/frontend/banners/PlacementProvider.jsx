@@ -25,6 +25,7 @@ export default function PlacementProvider({ children }) {
     const exit = useCallback(() => { clearPlacement(); setState(null); }, []);
 
     const value = useMemo(() => ({
+        open: Boolean(state),
         active: Boolean(state && user?.role === 'admin'),
         kind: state?.kind || 'banner',
         moving: state?.moving || null,

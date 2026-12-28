@@ -57,7 +57,7 @@
     ]
   },
   "resources/js/frontend/banners/PlacementBar.jsx": {
-    "file": "assets/PlacementBar-DVVZmpS3.js",
+    "file": "assets/PlacementBar-KbcQ0Bux.js",
     "name": "PlacementBar",
     "src": "resources/js/frontend/banners/PlacementBar.jsx",
     "isDynamicEntry": true,
@@ -69,7 +69,7 @@
     ]
   },
   "resources/js/frontend/banners/PlacementMarker.jsx": {
-    "file": "assets/PlacementMarker-CjpbkdlR.js",
+    "file": "assets/PlacementMarker-Bkg7vpjA.js",
     "name": "PlacementMarker",
     "src": "resources/js/frontend/banners/PlacementMarker.jsx",
     "isDynamicEntry": true,
@@ -99,7 +99,7 @@
     "isDynamicEntry": true
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-jlk5Cp3r.js",
+    "file": "assets/main-n3DDn9_e.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
@@ -117,11 +117,11 @@
       "resources/js/frontend/videos/VideoMarker.jsx"
     ],
     "css": [
-      "assets/main-BLwrkc5v.css"
+      "assets/main-DvaPsZUK.css"
     ]
   },
   "resources/js/frontend/videos/VideoMarker.jsx": {
-    "file": "assets/VideoMarker-CZrvyfix.js",
+    "file": "assets/VideoMarker-DjE3Z3rL.js",
     "name": "VideoMarker",
     "src": "resources/js/frontend/videos/VideoMarker.jsx",
     "isDynamicEntry": true,

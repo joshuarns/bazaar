@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import CookieConsent from '../cookies/CookieConsent';
 import PlacementProvider from '../banners/PlacementProvider';
 
 /** Al cambiar de página se vuelve arriba (el navegador no lo hace solo en una SPA). */
@@ -25,6 +26,7 @@ export default function FrontendLayout() {
                 </div>
             </main>
             <Footer />
+            <CookieConsent />
         </div>
         </PlacementProvider>
     );

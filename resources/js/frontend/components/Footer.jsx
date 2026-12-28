@@ -4,6 +4,7 @@ import { SocialLinks } from './Icons';
 import Logo from './Logo';
 import { SITE_NAME } from '../site';
 import { LEGAL_PAGES } from '../legal';
+import { openSettings } from '../cookies/consent';
 
 /** Aún sin página */
 const LINKS = [
@@ -28,6 +29,7 @@ export default function Footer() {
                         {LEGAL_PAGES.map(({ slug, name }) => (
                             <li key={slug}><Link to={`/${slug}`} className="hb-link">{name}</Link></li>
                         ))}
+                        <li><button type="button" className="hb-link" style={{ cursor: 'pointer' }} onClick={openSettings}>Configuración de cookies</button></li>
                         {LINKS.map(label => (
                             <li key={label}><a href="#" className="hb-link">{label}</a></li>
                         ))}
