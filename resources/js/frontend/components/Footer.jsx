@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom';
 import { SocialLinks } from './Icons';
 import Logo from './Logo';
 import { SITE_NAME } from '../site';
+import { LEGAL_PAGES } from '../legal';
 
+/** Aún sin página */
 const LINKS = [
-    'Aviso legal',
-    'Condiciones generales de uso',
-    'Gestionar las cookies',
     'Suscribirse',
     'Equipo editorial',
     'Todos nuestros autores',
@@ -26,6 +25,9 @@ export default function Footer() {
 
                 <nav className="hb-footer-links" aria-label="Enlaces del pie de página">
                     <ul>
+                        {LEGAL_PAGES.map(({ slug, name }) => (
+                            <li key={slug}><Link to={`/${slug}`} className="hb-link">{name}</Link></li>
+                        ))}
                         {LINKS.map(label => (
                             <li key={label}><a href="#" className="hb-link">{label}</a></li>
                         ))}
@@ -40,7 +42,7 @@ export default function Footer() {
                 <div className="hb-footer-separator" />
 
                 <div className="hb-footer-legals">
-                    © {new Date().getFullYear()} {SITE_NAME}, todos los derechos reservados. <a href="#" className="hb-link">Aviso legal</a>
+                    © {new Date().getFullYear()} {SITE_NAME}, todos los derechos reservados. <Link to="/aviso-de-privacidad" className="hb-link">Aviso de Privacidad</Link>
                 </div>
 
                 <div className="hb-footer-mention">

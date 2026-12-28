@@ -14,9 +14,9 @@
     "file": "assets/axios-jAO7JF5N.js",
     "name": "axios"
   },
-  "_preload-helper-D7Gfx5RI.js": {
-    "file": "assets/preload-helper-D7Gfx5RI.js",
-    "name": "preload-helper",
+  "_bannerSlots-h-D8hKGb.js": {
+    "file": "assets/bannerSlots-h-D8hKGb.js",
+    "name": "bannerSlots",
     "imports": [
       "_axios-jAO7JF5N.js"
     ]
@@ -26,13 +26,13 @@
     "name": "uploadVideo"
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-DeNzC0GV.js",
+    "file": "assets/main-DGZ-kHUs.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
-      "_preload-helper-D7Gfx5RI.js",
+      "_bannerSlots-h-D8hKGb.js",
       "_api-DigQMl2N.js"
     ],
     "dynamicImports": [
@@ -43,13 +43,13 @@
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-CR03a4ju.js",
+    "file": "assets/ArticleForm-DttrD-Ay.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
-      "_preload-helper-D7Gfx5RI.js",
+      "_bannerSlots-h-D8hKGb.js",
       "resources/js/admin/main.jsx",
       "_api-DigQMl2N.js",
       "_articleVideo-DOiFW5yo.js",
@@ -57,56 +57,77 @@
     ]
   },
   "resources/js/frontend/banners/PlacementBar.jsx": {
-    "file": "assets/PlacementBar-C1yXeewS.js",
+    "file": "assets/PlacementBar-DVVZmpS3.js",
     "name": "PlacementBar",
     "src": "resources/js/frontend/banners/PlacementBar.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
-      "_preload-helper-D7Gfx5RI.js",
+      "_bannerSlots-h-D8hKGb.js",
       "_api-DigQMl2N.js",
       "resources/js/frontend/main.jsx"
     ]
   },
   "resources/js/frontend/banners/PlacementMarker.jsx": {
-    "file": "assets/PlacementMarker-R-8B-HgC.js",
+    "file": "assets/PlacementMarker-CjpbkdlR.js",
     "name": "PlacementMarker",
     "src": "resources/js/frontend/banners/PlacementMarker.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
-      "_preload-helper-D7Gfx5RI.js",
+      "_bannerSlots-h-D8hKGb.js",
       "_api-DigQMl2N.js",
       "resources/js/frontend/main.jsx"
     ]
   },
+  "resources/js/frontend/legal/aviso-de-privacidad.md?raw": {
+    "file": "assets/aviso-de-privacidad-BCzmQDBe.js",
+    "name": "aviso-de-privacidad",
+    "src": "resources/js/frontend/legal/aviso-de-privacidad.md?raw",
+    "isDynamicEntry": true
+  },
+  "resources/js/frontend/legal/politica-de-cookies.md?raw": {
+    "file": "assets/politica-de-cookies-Dp4-zUeW.js",
+    "name": "politica-de-cookies",
+    "src": "resources/js/frontend/legal/politica-de-cookies.md?raw",
+    "isDynamicEntry": true
+  },
+  "resources/js/frontend/legal/terminos-y-condiciones.md?raw": {
+    "file": "assets/terminos-y-condiciones-zPQTzHQU.js",
+    "name": "terminos-y-condiciones",
+    "src": "resources/js/frontend/legal/terminos-y-condiciones.md?raw",
+    "isDynamicEntry": true
+  },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-oLpkQ0M5.js",
+    "file": "assets/main-jlk5Cp3r.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
-      "_preload-helper-D7Gfx5RI.js",
+      "_bannerSlots-h-D8hKGb.js",
       "_articleVideo-DOiFW5yo.js"
     ],
     "dynamicImports": [
+      "resources/js/frontend/legal/aviso-de-privacidad.md?raw",
+      "resources/js/frontend/legal/politica-de-cookies.md?raw",
+      "resources/js/frontend/legal/terminos-y-condiciones.md?raw",
       "resources/js/frontend/banners/PlacementMarker.jsx",
       "resources/js/frontend/banners/PlacementBar.jsx",
       "resources/js/frontend/videos/VideoMarker.jsx"
     ],
     "css": [
-      "assets/main-ZXvlaoIW.css"
+      "assets/main-BLwrkc5v.css"
     ]
   },
   "resources/js/frontend/videos/VideoMarker.jsx": {
-    "file": "assets/VideoMarker-CwBF7QIK.js",
+    "file": "assets/VideoMarker-CZrvyfix.js",
     "name": "VideoMarker",
     "src": "resources/js/frontend/videos/VideoMarker.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_axios-jAO7JF5N.js",
-      "_preload-helper-D7Gfx5RI.js",
+      "_bannerSlots-h-D8hKGb.js",
       "_api-DigQMl2N.js",
       "_uploadVideo-DumA0c9M.js",
       "resources/js/frontend/main.jsx"

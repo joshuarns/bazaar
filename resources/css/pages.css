@@ -70,6 +70,20 @@ a.hb-pill:hover { background: var(--fg); color: #fff; }
 .hb-instagram iframe { display: block; width: 100%; height: 640px; border: 1px solid #dbdbdb; border-radius: 4px; background: #fff; }
 .hb-instagram a { display: inline-block; margin-top: 8px; font-size: 13px; }
 
+/* ───────────── Páginas legales ───────────── */
+.hb-legal { max-width: 720px; margin: 0 auto; padding: 80px 0; min-height: 70vh; }
+.hb-legal-head { padding-bottom: 32px; margin-bottom: 40px; border-bottom: 1px solid var(--fg); }
+.hb-legal-head p { margin: 0; font-size: 14px; }
+.hb-legal-body > * { margin-bottom: 20px; }
+.hb-legal-body h2 { font-size: 28px; line-height: 1.3; margin: 48px 0 16px; }
+.hb-legal-body h2:first-child { margin-top: 0; }
+.hb-legal-body h3 { font-size: 20px; margin: 28px 0 12px; }
+@media (max-width: 999px) {
+    .hb-legal { padding: 40px 0; }
+    .hb-legal .hb-article-title { font-size: 34px; }
+    .hb-legal-body h2 { font-size: 24px; margin-top: 36px; }
+}
+
 /* ───────────── Categoría ───────────── */
 .hb-category { display: flex; flex-direction: column; gap: 80px; padding: 80px 0; }
 .hb-category-head .hb-title { margin-bottom: 0; }
