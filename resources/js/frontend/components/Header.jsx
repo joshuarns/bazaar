@@ -2,14 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import MagazineCover from './MagazineCover';
 import Logo from './Logo';
-import { SITE_NAME } from '../site';
+import { SHOW_MAGAZINE, SITE_NAME } from '../site';
 import { MenuButton, SearchIcon, SmallChevron, SocialLinks, UserIcon } from './Icons';
 
 /** Oculto por ahora: el sitio todavía no tiene cuentas de lectores. Poner en true para mostrarlo. */
 const SHOW_LOGIN = false;
 
-/** Ocultos por ahora: la revista («En quiosco» y «La revista») y los botones de suscripción de arriba. */
-const SHOW_MAGAZINE = false;
+/** Ocultos por ahora: los botones de suscripción de arriba. */
 const SHOW_SUBSCRIBE = false;
 
 const NAV_ITEMS = [

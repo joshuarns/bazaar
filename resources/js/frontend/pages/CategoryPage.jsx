@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SITE_NAME } from '../site';
+import { SHOW_MAGAZINE, SITE_NAME } from '../site';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import ArticleSection from '../components/ArticleSection';
@@ -59,7 +59,7 @@ export default function CategoryPage() {
                 <>
                     {top.length > 0 && <ArticleSection articles={top} aside={<NewsletterPush />} />}
                     {top.length > 0 && rest.length > 0 && <BannerSlot id="category.middle" />}
-                    <ArticleGrid articles={rest} aside={<BannerSlot id="category.aside" fallback={top.length ? <KiosquePush /> : null} />} />
+                    <ArticleGrid articles={rest} aside={<BannerSlot id="category.aside" fallback={SHOW_MAGAZINE && top.length ? <KiosquePush /> : null} />} />
                     <BannerSlot id="category.bottom" />
                     <Pagination
                         current={meta.current_page}

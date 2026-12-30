@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { SITE_NAME } from '../site';
+import { SHOW_MAGAZINE, SITE_NAME } from '../site';
 import ArticleSection from '../components/ArticleSection';
 import MagazinePush from '../components/MagazinePush';
 import Dossier from '../components/Dossier';
@@ -16,7 +16,7 @@ const Slot = ({ id }) => <><VideoSlot id={id} /><BannerSlot id={id} /></>;
 const AsideSlot = ({ id }) => <div className="hb-aside-slot"><Slot id={id} /></div>;
 
 // Columna derecha de cada sección, en orden: null = hueco para videos o un banner vertical.
-const SECTION_ASIDES = [<NewsletterPush />, null, <KiosquePush />, null];
+const SECTION_ASIDES = [<NewsletterPush />, null, SHOW_MAGAZINE ? <KiosquePush /> : null, null];
 const MAX_SECTION_SLOTS = 9;
 
 function sectionAside(i) {
@@ -51,7 +51,7 @@ export default function Home() {
 
             <Slot id="home.top" />
 
-            <MagazinePush meta={data.magazine} />
+            {SHOW_MAGAZINE && <MagazinePush meta={data.magazine} />}
 
             <Dossier dossier={data.dossier} />
 
