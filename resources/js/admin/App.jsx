@@ -11,6 +11,7 @@ import Videos from './pages/Videos';
 import Categories from './pages/Categories';
 import Users from './pages/Users';
 import UserForm from './pages/UserForm';
+import Newsletter from './pages/Newsletter';
 import Profile from './pages/Profile';
 import { useAuth } from './context/AuthContext';
 
@@ -49,6 +50,7 @@ export default function App() {
                 <Route path="banners" element={<AdminOnly><Banners /></AdminOnly>} />
                 <Route path="videos" element={<AdminOnly><Videos /></AdminOnly>} />
                 <Route path="categories" element={<AdminOnly><Categories /></AdminOnly>} />
+                <Route path="newsletter" element={<AdminOnly><Newsletter /></AdminOnly>} />
                 <Route path="users" element={<AdminOnly><Users /></AdminOnly>} />
                 <Route path="users/new" element={<AdminOnly><UserForm key="new" /></AdminOnly>} />
                 <Route path="users/:id/edit" element={<AdminOnly><UserForm key="edit" /></AdminOnly>} />

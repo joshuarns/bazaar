@@ -26,7 +26,7 @@
     "name": "uploadVideo"
   },
   "resources/js/admin/main.jsx": {
-    "file": "assets/main-DGZ-kHUs.js",
+    "file": "assets/main-VpHy0mf_.js",
     "name": "main",
     "src": "resources/js/admin/main.jsx",
     "isEntry": true,
@@ -39,11 +39,11 @@
       "resources/js/admin/pages/ArticleForm.jsx"
     ],
     "css": [
-      "assets/main-Bl_O0E6T.css"
+      "assets/main-BpdW6fIc.css"
     ]
   },
   "resources/js/admin/pages/ArticleForm.jsx": {
-    "file": "assets/ArticleForm-DttrD-Ay.js",
+    "file": "assets/ArticleForm-m71hKz46.js",
     "name": "ArticleForm",
     "src": "resources/js/admin/pages/ArticleForm.jsx",
     "isDynamicEntry": true,
@@ -57,7 +57,7 @@
     ]
   },
   "resources/js/frontend/banners/PlacementBar.jsx": {
-    "file": "assets/PlacementBar-KbcQ0Bux.js",
+    "file": "assets/PlacementBar-CwIdXAvT.js",
     "name": "PlacementBar",
     "src": "resources/js/frontend/banners/PlacementBar.jsx",
     "isDynamicEntry": true,
@@ -69,7 +69,7 @@
     ]
   },
   "resources/js/frontend/banners/PlacementMarker.jsx": {
-    "file": "assets/PlacementMarker-Bkg7vpjA.js",
+    "file": "assets/PlacementMarker-Bg9Wa9gK.js",
     "name": "PlacementMarker",
     "src": "resources/js/frontend/banners/PlacementMarker.jsx",
     "isDynamicEntry": true,
@@ -99,7 +99,7 @@
     "isDynamicEntry": true
   },
   "resources/js/frontend/main.jsx": {
-    "file": "assets/main-n3DDn9_e.js",
+    "file": "assets/main-DneMmiry.js",
     "name": "main",
     "src": "resources/js/frontend/main.jsx",
     "isEntry": true,
@@ -117,11 +117,11 @@
       "resources/js/frontend/videos/VideoMarker.jsx"
     ],
     "css": [
-      "assets/main-DvaPsZUK.css"
+      "assets/main-DfBCf_LR.css"
     ]
   },
   "resources/js/frontend/videos/VideoMarker.jsx": {
-    "file": "assets/VideoMarker-DjE3Z3rL.js",
+    "file": "assets/VideoMarker-CYp7FgQ0.js",
     "name": "VideoMarker",
     "src": "resources/js/frontend/videos/VideoMarker.jsx",
     "isDynamicEntry": true,

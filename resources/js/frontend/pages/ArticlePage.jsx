@@ -169,13 +169,13 @@ export function ArticleView({ article }) {
 
                 <BannerSlot id="article.end" />
 
-                <a href="#" className="hb-article-push">
+                <Link to="/newsletter" className="hb-article-push">
                     <div className="hb-article-push-text">
                         <div className="hb-push-title">La Newsletter {SITE_NAME}</div>
-                        <div>Moda audaz, belleza visionaria, cultura iconoclasta: ¡cada semana en tu newsletter {SITE_NAME}!</div>
+                        <div>Moda audaz, belleza visionaria, cultura iconoclasta: ¡cada mes en tu newsletter {SITE_NAME}!</div>
                     </div>
                     <span className="hb-cta">Me inscribo <SmallChevron /></span>
-                </a>
+                </Link>
 
                 {article.tags?.length > 0 && (
                     <section className="hb-article-tags">

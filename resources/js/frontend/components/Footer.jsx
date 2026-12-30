@@ -7,12 +7,7 @@ import { LEGAL_PAGES } from '../legal';
 import { openSettings } from '../cookies/consent';
 
 /** Aún sin página */
-const LINKS = [
-    'Suscribirse',
-    'Equipo editorial',
-    'Todos nuestros autores',
-    'Ayuda y contacto',
-];
+const LINKS = ['Ayuda y contacto'];
 
 export default function Footer() {
     return (
@@ -30,6 +25,7 @@ export default function Footer() {
                             <li key={slug}><Link to={`/${slug}`} className="hb-link">{name}</Link></li>
                         ))}
                         <li><button type="button" className="hb-link" style={{ cursor: 'pointer' }} onClick={openSettings}>Configuración de cookies</button></li>
+                        <li><Link to="/newsletter" className="hb-link">Suscribirse</Link></li>
                         {LINKS.map(label => (
                             <li key={label}><a href="#" className="hb-link">{label}</a></li>
                         ))}
@@ -45,10 +41,6 @@ export default function Footer() {
 
                 <div className="hb-footer-legals">
                     © {new Date().getFullYear()} {SITE_NAME}, todos los derechos reservados. <Link to="/aviso-de-privacidad" className="hb-link">Aviso de Privacidad</Link>
-                </div>
-
-                <div className="hb-footer-mention">
-                    Proyecto de demostración. Contenido y fotografías de ejemplo.
                 </div>
             </div>
         </footer>

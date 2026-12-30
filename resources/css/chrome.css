@@ -149,8 +149,7 @@
     grid-template-areas:
         "brand links socials"
         "separator separator separator"
-        "legals legals legals"
-        "mention mention mention";
+        "legals legals legals";
 }
 .hb-footer-brand { grid-area: brand; }
 .hb-footer-logo { display: block; width: 230px; height: 58px; color: #fff; }
@@ -162,7 +161,6 @@
 .hb-footer-socials-links { display: flex; gap: 24px; color: #fff; }
 .hb-footer-separator { grid-area: separator; height: 1px; background: #667085; }
 .hb-footer-legals { grid-area: legals; font-size: 16px; text-align: center; }
-.hb-footer-mention { grid-area: mention; text-align: center; }
 .hb-link { text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: text-decoration-color .2s; }
 .hb-link:hover { text-decoration-color: currentColor; }
 .hb-footer-legals .hb-link { text-decoration-color: currentColor; }

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-    LayoutDashboard, FileText, Image, Tag, LogOut, Menu, X, Users, Plus, ExternalLink, ChevronDown, UserRound, Video,
+    LayoutDashboard, FileText, Image, Tag, LogOut, Menu, X, Users, Plus, ExternalLink, ChevronDown, UserRound, Video, Mail,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { RoleBadge } from '../roles';
@@ -19,7 +19,10 @@ const NAV = [
             { to: '/videos', label: 'Videos', icon: Video, adminOnly: true },
         ],
     },
-    { section: 'Administración', adminOnly: true, items: [{ to: '/users', label: 'Usuarios', icon: Users, adminOnly: true }] },
+    { section: 'Administración', adminOnly: true, items: [
+        { to: '/newsletter', label: 'Newsletter', icon: Mail, adminOnly: true },
+        { to: '/users', label: 'Usuarios', icon: Users, adminOnly: true },
+    ] },
 ];
 
 function Sidebar({ isAdmin, onNavigate }) {

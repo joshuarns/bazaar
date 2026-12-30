@@ -8,6 +8,10 @@ import { MenuButton, SearchIcon, SmallChevron, SocialLinks, UserIcon } from './I
 /** Oculto por ahora: el sitio todavía no tiene cuentas de lectores. Poner en true para mostrarlo. */
 const SHOW_LOGIN = false;
 
+/** Ocultos por ahora: la revista («En quiosco» y «La revista») y los botones de suscripción de arriba. */
+const SHOW_MAGAZINE = false;
+const SHOW_SUBSCRIBE = false;
+
 const NAV_ITEMS = [
     { label: 'MODA', slug: 'mode' },
     { label: 'BELLEZA', slug: 'beaute' },
@@ -61,17 +65,21 @@ function NavigationPanel({ open, top, onClose }) {
                 <hr className="hb-panel-divider" />
 
                 <ul className="hb-panel-nav">
-                    <li><a href="#" onClick={onClose}>Newsletters</a></li>
+                    <li><Link to="/newsletter" onClick={onClose}>Newsletters</Link></li>
                 </ul>
 
                 <hr className="hb-panel-divider" />
 
-                <div className="hb-panel-magazine">
-                    <a href="#" className="hb-panel-magazine-title">La revista</a>
-                    <a href="#" className="hb-panel-magazine-cover" aria-label="Último número"><MagazineCover /></a>
-                </div>
+                {SHOW_MAGAZINE && (
+                    <>
+                        <div className="hb-panel-magazine">
+                            <a href="#" className="hb-panel-magazine-title">La revista</a>
+                            <a href="#" className="hb-panel-magazine-cover" aria-label="Último número"><MagazineCover /></a>
+                        </div>
 
-                <hr className="hb-panel-divider" />
+                        <hr className="hb-panel-divider" />
+                    </>
+                )}
 
                 <div className="hb-panel-social">
                     <div className="hb-panel-social-title">Seguir a {SITE_NAME}</div>
@@ -136,12 +144,14 @@ export default function Header() {
             <div className="hb-topbar">
                 <MenuButton open={menuOpen} onClick={toggleMenu} className="hb-topbar-menu" />
 
-                <div className="hb-topbar-card">
-                    <a href="#" className="hb-topbar-cardLink">
-                        <MagazineCover />
-                        <span className="hb-topbar-cardLabel">En quiosco <SmallChevron /></span>
-                    </a>
-                </div>
+                {SHOW_MAGAZINE && (
+                    <div className="hb-topbar-card">
+                        <a href="#" className="hb-topbar-cardLink">
+                            <MagazineCover />
+                            <span className="hb-topbar-cardLabel">En quiosco <SmallChevron /></span>
+                        </a>
+                    </div>
+                )}
 
                 <Link to="/" className="hb-logo" title="Ir al inicio" onClick={closeMenu}>
                     <Logo />
@@ -155,11 +165,13 @@ export default function Header() {
                                 <span className="hb-login-label">Iniciar sesión</span>
                             </button>
                         )}
-                        <a href="#" className="hb-cta hb-cta--subscribe">Suscribirse</a>
+                        {SHOW_SUBSCRIBE && <Link to="/newsletter" className="hb-cta hb-cta--subscribe" onClick={closeMenu}>Suscribirse</Link>}
                     </div>
-                    <div className="hb-topbar-secondary">
-                        <a href="#">Newsletters</a>
-                    </div>
+                    {SHOW_SUBSCRIBE && (
+                        <div className="hb-topbar-secondary">
+                            <Link to="/newsletter" onClick={closeMenu}>Newsletters</Link>
+                        </div>
+                    )}
                 </div>
             </div>
 
